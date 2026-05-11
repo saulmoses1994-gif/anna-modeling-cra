@@ -58,7 +58,7 @@ export default function Discretion() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-coal-900/10">
           {POINTS.map((p) => (
-            <div key={p.title} className="bg-ivory p-8 hover:bg-cream-100 transition-colors duration-500">
+            <div key={p.title} className="bg-ivory p-6 sm:p-8 hover:bg-cream-100 transition-colors duration-500">
               <p.icon className="text-brand-red mb-5" size={22} strokeWidth={1.5} />
               <h3 className="font-serif text-xl text-coal-900 mb-2">{p.title}</h3>
               <p className="text-coal-700 text-sm leading-relaxed">{p.text}</p>

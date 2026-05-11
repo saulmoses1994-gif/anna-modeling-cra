@@ -42,7 +42,7 @@ export default function FloatingContacts() {
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 sm:bottom-20 sm:right-6 z-40 flex flex-col items-end gap-3" data-testid="floating-contacts">
+    <div className="fixed bottom-24 right-4 sm:bottom-20 sm:right-6 z-40 flex flex-col items-end gap-3" data-testid="floating-contacts">
       {open && (
         <div className="flex flex-col gap-3 animate-fade-up">
           {items.map((it) => (
@@ -58,7 +58,7 @@ export default function FloatingContacts() {
                 {it.label}
               </span>
               <span
-                className={`w-14 h-14 ${it.bg} text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300`}
+                className={`w-12 h-12 sm:w-14 sm:h-14 ${it.bg} text-white rounded-full flex items-center justify-center shadow-lg hover:scale-110 transition-transform duration-300`}
               >
                 {it.icon}
               </span>
@@ -71,11 +71,11 @@ export default function FloatingContacts() {
         data-testid="floating-toggle-btn"
         onClick={() => setOpen(!open)}
         aria-label="Open contact menu"
-        className={`w-16 h-16 rounded-full text-white flex items-center justify-center shadow-[0_8px_30px_rgba(179,0,22,0.45)] transition-all duration-300 ${
+        className={`w-14 h-14 sm:w-16 sm:h-16 rounded-full text-white flex items-center justify-center shadow-[0_8px_30px_rgba(179,0,22,0.45)] transition-all duration-300 ${
           open ? "bg-coal-900 rotate-90" : "bg-brand-red hover:scale-110 animate-glow-pulse"
         }`}
       >
-        {open ? <X size={24} /> : <MessageCircle size={24} fill="white" strokeWidth={1.2} />}
+        {open ? <X size={22} /> : <MessageCircle size={22} fill="white" strokeWidth={1.2} />}
       </button>
     </div>
   );

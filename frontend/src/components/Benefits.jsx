@@ -54,12 +54,12 @@ export default function Benefits() {
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-px bg-coal-900/10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-px bg-coal-900/10">
           {ITEMS.map((it, i) => (
             <div
               key={it.title}
               data-testid={`benefit-card-${i}`}
-              className="group bg-ivory hover:bg-cream-100 p-10 transition-all duration-500 relative overflow-hidden"
+              className="group bg-ivory hover:bg-cream-100 p-6 sm:p-8 lg:p-10 transition-all duration-500 relative overflow-hidden"
             >
               <div className="absolute -top-20 -right-20 w-40 h-40 rounded-full bg-brand-red/8 blur-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-700" />
               <div className="relative">

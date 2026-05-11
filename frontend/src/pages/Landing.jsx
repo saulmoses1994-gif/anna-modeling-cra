@@ -9,6 +9,7 @@ import FAQ from "../components/FAQ";
 import ApplicationForm from "../components/ApplicationForm";
 import Footer from "../components/Footer";
 import FloatingContacts from "../components/FloatingContacts";
+import MobileStickyCTA from "../components/MobileStickyCTA";
 
 export default function Landing() {
   return (
@@ -25,6 +26,7 @@ export default function Landing() {
       </main>
       <Footer />
       <FloatingContacts />
+      <MobileStickyCTA />
     </div>
   );
 }

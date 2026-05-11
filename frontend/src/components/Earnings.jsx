@@ -54,30 +54,30 @@ export default function Earnings() {
           </p>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {TIERS.map((t, i) => (
             <div
               key={t.label}
               data-testid={`earnings-card-${i}`}
-              className={`relative p-10 border transition-all duration-500 hover:-translate-y-1 ${
+              className={`relative p-6 sm:p-8 lg:p-10 border transition-all duration-500 hover:-translate-y-1 ${
                 i === 2
                   ? "bg-coal-900 text-cream-50 border-brand-red/40 lg:scale-[1.04] shadow-2xl"
                   : "bg-ivory border-coal-900/10 hover:border-brand-red/40 hover:shadow-xl"
               }`}
             >
               {i === 2 && (
-                <div className="absolute -top-3 left-10 px-3 py-1 bg-brand-red text-white text-[10px] uppercase tracking-[0.3em] font-semibold">
+                <div className="absolute -top-3 left-6 sm:left-10 px-3 py-1 bg-brand-red text-white text-[10px] uppercase tracking-[0.3em] font-semibold">
                   Top Tier
                 </div>
               )}
-              <div className={`text-[10px] uppercase tracking-[0.3em] mb-6 ${i === 2 ? "text-cream-200" : "text-coal-600"}`}>
+              <div className={`text-[10px] uppercase tracking-[0.3em] mb-4 sm:mb-6 ${i === 2 ? "text-cream-200" : "text-coal-600"}`}>
                 {t.label}
               </div>
               <div className="flex items-baseline gap-2 mb-3">
-                <span className={`font-serif text-6xl ${i === 2 ? "text-cream-50" : "text-coal-900"}`}>{t.value}</span>
+                <span className={`font-serif text-5xl sm:text-6xl ${i === 2 ? "text-cream-50" : "text-coal-900"}`}>{t.value}</span>
               </div>
-              <div className="text-brand-red text-xs uppercase tracking-[0.25em] mb-6">{t.sub}</div>
-              <div className={`h-px w-12 mb-6 ${i === 2 ? "bg-cream-200/30" : "bg-coal-900/15"}`} />
+              <div className="text-brand-red text-xs uppercase tracking-[0.25em] mb-4 sm:mb-6">{t.sub}</div>
+              <div className={`h-px w-12 mb-4 sm:mb-6 ${i === 2 ? "bg-cream-200/30" : "bg-coal-900/15"}`} />
               <p className={`text-sm leading-relaxed ${i === 2 ? "text-cream-100" : "text-coal-700"}`}>{t.detail}</p>
             </div>
           ))}

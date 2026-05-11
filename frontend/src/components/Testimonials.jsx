@@ -46,15 +46,15 @@ export default function Testimonials() {
           </h2>
         </div>
 
-        <div className="grid lg:grid-cols-3 gap-6 lg:gap-8">
+        <div className="grid lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
           {TESTIMONIALS.map((t, i) => (
             <figure
               key={i}
               data-testid={`testimonial-${i}`}
-              className="relative p-10 bg-ivory border border-coal-900/8 flex flex-col shadow-sm hover:shadow-md transition-shadow duration-500"
+              className="relative p-6 sm:p-8 lg:p-10 bg-ivory border border-coal-900/8 flex flex-col shadow-sm hover:shadow-md transition-shadow duration-500"
             >
               <Quote className="text-brand-red/60 mb-6" size={28} strokeWidth={1.2} />
-              <blockquote className="font-serif text-xl lg:text-2xl text-coal-900 leading-snug italic mb-8 flex-1">
+              <blockquote className="font-serif text-lg sm:text-xl lg:text-2xl text-coal-900 leading-snug italic mb-6 sm:mb-8 flex-1">
                 "{t.text}"
               </blockquote>
               <div className="flex items-center gap-4 pt-6 border-t border-coal-900/10">

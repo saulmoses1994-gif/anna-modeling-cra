@@ -126,19 +126,19 @@ export default function ApplicationForm() {
     >
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-brand-red/8 blur-[140px] pointer-events-none" />
 
-      <div className="relative max-w-4xl mx-auto px-6 lg:px-12">
-        <div className="text-center mb-16">
-          <div className="overline mb-6">Step Forward</div>
-          <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-coal-900 mb-6">
+      <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-12">
+        <div className="text-center mb-10 sm:mb-16">
+          <div className="overline mb-4 sm:mb-6">Step Forward</div>
+          <h2 className="headline text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-coal-900 mb-4 sm:mb-6">
             Begin your <span className="italic text-brand-red">application.</span>
           </h2>
-          <p className="text-coal-700 text-base max-w-xl mx-auto">
+          <p className="text-coal-700 text-sm sm:text-base max-w-xl mx-auto px-2">
             Your information is encrypted and seen only by our two-person review team.
-            Allow 5–7 minutes. Photos can be casual selfies — no professional shots required.
+            Photos can be casual selfies — no professional shots required.
           </p>
         </div>
 
-        <form onSubmit={submit} data-testid="application-form" className="space-y-10 bg-ivory border border-coal-900/8 p-8 sm:p-12 shadow-sm">
+        <form onSubmit={submit} data-testid="application-form" className="space-y-8 sm:space-y-10 bg-ivory border border-coal-900/8 p-5 sm:p-8 lg:p-12 shadow-sm">
           <Section title="About You">
             <Grid>
               <Field label="Full Name" required>
@@ -238,7 +238,7 @@ export default function ApplicationForm() {
               type="submit"
               disabled={submitting}
               data-testid="form-submit-btn"
-              className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 px-12 py-5 bg-brand-red hover:bg-brand-redBright disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs uppercase tracking-[0.32em] font-semibold transition-all duration-500 hover:shadow-[0_0_40px_rgba(179,0,22,0.35)]"
+              className="group w-full inline-flex items-center justify-center gap-3 px-8 sm:px-12 py-4 sm:py-5 bg-brand-red hover:bg-brand-redBright disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs uppercase tracking-[0.3em] sm:tracking-[0.32em] font-semibold transition-all duration-500 hover:shadow-[0_0_40px_rgba(179,0,22,0.35)]"
             >
               {submitting ? (
                 <>
