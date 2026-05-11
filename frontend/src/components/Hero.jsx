@@ -6,7 +6,7 @@ export default function Hero() {
     <section
       id="top"
       data-testid="hero-section"
-      className="relative min-h-[92vh] md:min-h-screen w-full overflow-hidden flex items-end md:items-center"
+      className="hero-section relative w-full overflow-hidden flex items-end md:items-center"
     >
       <div className="absolute inset-0">
         <img
