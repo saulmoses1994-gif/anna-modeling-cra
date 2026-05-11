@@ -38,11 +38,11 @@ export default function Hero() {
           </h1>
 
           <p
-            className="text-coal-700 text-lg sm:text-xl leading-relaxed max-w-xl mb-10 opacity-0 animate-fade-up"
+            className="text-coal-900 text-lg sm:text-xl leading-relaxed max-w-xl mb-10 opacity-0 animate-fade-up font-medium"
             style={{ animationDelay: "0.4s" }}
           >
             Anna Models is a private, Germany-based agency representing
-            exceptional women. Earn up to <span className="text-coal-900 font-medium">€20,000 per month</span> with
+            exceptional women. Earn up to <span className="text-brand-red font-semibold">€20,000 per month</span> with
             absolute discretion and premium clientele.
           </p>
 
