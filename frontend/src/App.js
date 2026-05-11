@@ -24,7 +24,7 @@ export default function App() {
             }
           />
         </Routes>
-        <Toaster richColors position="top-right" theme="dark" />
+        <Toaster richColors position="top-right" />
       </BrowserRouter>
     </AuthProvider>
   );

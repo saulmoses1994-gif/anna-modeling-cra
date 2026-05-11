@@ -4,7 +4,7 @@ import { apiClient, formatApiErrorDetail } from "../lib/api";
 import { toast } from "sonner";
 
 const MAX_PHOTOS = 4;
-const MAX_PHOTO_BYTES = 1_500_000; // 1.5MB per photo
+const MAX_PHOTO_BYTES = 1_500_000;
 
 function fileToBase64(file) {
   return new Promise((resolve, reject) => {
@@ -32,7 +32,7 @@ const initial = {
 
 export default function ApplicationForm() {
   const [form, setForm] = useState(initial);
-  const [photos, setPhotos] = useState([]); // [{name, dataUrl}]
+  const [photos, setPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(false);
   const [success, setSuccess] = useState(false);
   const fileRef = useRef(null);
@@ -95,20 +95,20 @@ export default function ApplicationForm() {
 
   if (success) {
     return (
-      <section id="apply" data-testid="apply-section" className="section bg-ink-900 border-t border-white/5">
+      <section id="apply" data-testid="apply-section" className="section bg-cream-100 border-t border-coal-900/8">
         <div className="max-w-2xl mx-auto px-6 text-center">
           <CheckCircle2 className="text-brand-red mx-auto mb-8" size={64} strokeWidth={1} />
           <div className="overline mb-4">Application Received</div>
-          <h2 className="headline text-4xl sm:text-5xl text-white mb-6">
+          <h2 className="headline text-4xl sm:text-5xl text-coal-900 mb-6">
             Thank you, <span className="italic text-brand-red">truly.</span>
           </h2>
-          <p className="text-white/65 text-lg leading-relaxed mb-10">
+          <p className="text-coal-700 text-lg leading-relaxed mb-10">
             Our team reviews every application personally. You will hear from us
             via WhatsApp or Email within 48 hours. All details remain strictly confidential.
           </p>
           <button
             data-testid="application-submit-another"
-            className="text-xs uppercase tracking-[0.3em] text-white/60 hover:text-white link-underline"
+            className="text-xs uppercase tracking-[0.3em] text-coal-700 hover:text-coal-900 link-underline"
             onClick={() => setSuccess(false)}
           >
             Submit Another Application
@@ -122,84 +122,42 @@ export default function ApplicationForm() {
     <section
       id="apply"
       data-testid="apply-section"
-      className="relative section bg-gradient-to-b from-ink-900 via-black to-ink-900 border-t border-white/5"
+      className="relative section bg-cream-100 border-t border-coal-900/8"
     >
-      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-brand-red/10 blur-[140px] pointer-events-none" />
+      <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-brand-red/8 blur-[140px] pointer-events-none" />
 
       <div className="relative max-w-4xl mx-auto px-6 lg:px-12">
         <div className="text-center mb-16">
           <div className="overline mb-6">Step Forward</div>
-          <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-white mb-6">
+          <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-coal-900 mb-6">
             Begin your <span className="italic text-brand-red">application.</span>
           </h2>
-          <p className="text-white/60 text-base max-w-xl mx-auto">
+          <p className="text-coal-700 text-base max-w-xl mx-auto">
             Your information is encrypted and seen only by our two-person review team.
             Allow 5–7 minutes. Photos can be casual selfies — no professional shots required.
           </p>
         </div>
 
-        <form onSubmit={submit} data-testid="application-form" className="space-y-10">
+        <form onSubmit={submit} data-testid="application-form" className="space-y-10 bg-ivory border border-coal-900/8 p-8 sm:p-12 shadow-sm">
           <Section title="About You">
             <Grid>
               <Field label="Full Name" required>
-                <input
-                  data-testid="form-name"
-                  required
-                  value={form.name}
-                  onChange={(e) => set("name", e.target.value)}
-                  className={inputCls}
-                />
+                <input data-testid="form-name" required value={form.name} onChange={(e) => set("name", e.target.value)} className={inputCls} />
               </Field>
               <Field label="Age" required>
-                <input
-                  data-testid="form-age"
-                  required
-                  type="number"
-                  min={18}
-                  max={70}
-                  value={form.age}
-                  onChange={(e) => set("age", e.target.value)}
-                  className={inputCls}
-                />
+                <input data-testid="form-age" required type="number" min={18} max={70} value={form.age} onChange={(e) => set("age", e.target.value)} className={inputCls} />
               </Field>
               <Field label="Email" required>
-                <input
-                  data-testid="form-email"
-                  required
-                  type="email"
-                  value={form.email}
-                  onChange={(e) => set("email", e.target.value)}
-                  className={inputCls}
-                />
+                <input data-testid="form-email" required type="email" value={form.email} onChange={(e) => set("email", e.target.value)} className={inputCls} />
               </Field>
               <Field label="Phone / WhatsApp" required>
-                <input
-                  data-testid="form-phone"
-                  required
-                  value={form.phone}
-                  onChange={(e) => set("phone", e.target.value)}
-                  placeholder="+49 ..."
-                  className={inputCls}
-                />
+                <input data-testid="form-phone" required value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+49 ..." className={inputCls} />
               </Field>
               <Field label="City" required>
-                <input
-                  data-testid="form-city"
-                  required
-                  value={form.city}
-                  onChange={(e) => set("city", e.target.value)}
-                  placeholder="Berlin, Munich, Frankfurt..."
-                  className={inputCls}
-                />
+                <input data-testid="form-city" required value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Berlin, Munich, Frankfurt..." className={inputCls} />
               </Field>
               <Field label="Languages spoken">
-                <input
-                  data-testid="form-languages"
-                  value={form.languages}
-                  onChange={(e) => set("languages", e.target.value)}
-                  placeholder="German, English, Russian..."
-                  className={inputCls}
-                />
+                <input data-testid="form-languages" value={form.languages} onChange={(e) => set("languages", e.target.value)} placeholder="German, English, Russian..." className={inputCls} />
               </Field>
             </Grid>
           </Section>
@@ -207,66 +165,34 @@ export default function ApplicationForm() {
           <Section title="Measurements">
             <Grid>
               <Field label="Height (cm)">
-                <input
-                  data-testid="form-height"
-                  type="number"
-                  min={140}
-                  max={210}
-                  value={form.height_cm}
-                  onChange={(e) => set("height_cm", e.target.value)}
-                  className={inputCls}
-                />
+                <input data-testid="form-height" type="number" min={140} max={210} value={form.height_cm} onChange={(e) => set("height_cm", e.target.value)} className={inputCls} />
               </Field>
               <Field label="Weight (kg)">
-                <input
-                  data-testid="form-weight"
-                  type="number"
-                  min={40}
-                  max={150}
-                  value={form.weight_kg}
-                  onChange={(e) => set("weight_kg", e.target.value)}
-                  className={inputCls}
-                />
+                <input data-testid="form-weight" type="number" min={40} max={150} value={form.weight_kg} onChange={(e) => set("weight_kg", e.target.value)} className={inputCls} />
               </Field>
               <Field label="Dress size (EU)">
-                <input
-                  data-testid="form-dress-size"
-                  value={form.dress_size}
-                  onChange={(e) => set("dress_size", e.target.value)}
-                  placeholder="36, 38, 40..."
-                  className={inputCls}
-                />
+                <input data-testid="form-dress-size" value={form.dress_size} onChange={(e) => set("dress_size", e.target.value)} placeholder="36, 38, 40..." className={inputCls} />
               </Field>
               <Field label="Availability">
-                <input
-                  data-testid="form-availability"
-                  value={form.availability}
-                  onChange={(e) => set("availability", e.target.value)}
-                  placeholder="Weekends, evenings, travel..."
-                  className={inputCls}
-                />
+                <input data-testid="form-availability" value={form.availability} onChange={(e) => set("availability", e.target.value)} placeholder="Weekends, evenings, travel..." className={inputCls} />
               </Field>
             </Grid>
           </Section>
 
           <Section title="Photos">
-            <p className="text-white/50 text-sm mb-6">
+            <p className="text-coal-700 text-sm mb-6">
               Up to {MAX_PHOTOS} photos. JPG or PNG, max 1.5MB each. One clear face photo plus full-body is ideal.
             </p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
               {photos.map((p, i) => (
-                <div
-                  key={i}
-                  className="relative aspect-[3/4] bg-ink-800 border border-white/10 overflow-hidden"
-                  data-testid={`photo-preview-${i}`}
-                >
+                <div key={i} className="relative aspect-[3/4] bg-cream-100 border border-coal-900/12 overflow-hidden" data-testid={`photo-preview-${i}`}>
                   <img src={p.dataUrl} alt={p.name} className="w-full h-full object-cover" />
                   <button
                     type="button"
                     onClick={() => removePhoto(i)}
                     data-testid={`photo-remove-${i}`}
-                    className="absolute top-2 right-2 w-7 h-7 bg-black/80 hover:bg-brand-red text-white flex items-center justify-center transition"
+                    className="absolute top-2 right-2 w-7 h-7 bg-coal-900/85 hover:bg-brand-red text-white flex items-center justify-center transition"
                   >
                     <X size={14} />
                   </button>
@@ -277,37 +203,23 @@ export default function ApplicationForm() {
                   type="button"
                   data-testid="photo-upload-btn"
                   onClick={() => fileRef.current?.click()}
-                  className="aspect-[3/4] border border-dashed border-white/15 hover:border-brand-red/60 hover:bg-brand-red/5 flex flex-col items-center justify-center gap-2 text-white/50 hover:text-white transition"
+                  className="aspect-[3/4] border border-dashed border-coal-900/20 hover:border-brand-red hover:bg-brand-red/5 flex flex-col items-center justify-center gap-2 text-coal-600 hover:text-brand-red transition"
                 >
                   <Upload size={20} />
                   <span className="text-[10px] uppercase tracking-[0.25em]">Add Photo</span>
                 </button>
               )}
             </div>
-            <input
-              ref={fileRef}
-              type="file"
-              accept="image/*"
-              multiple
-              hidden
-              onChange={handleFiles}
-              data-testid="photo-file-input"
-            />
+            <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={handleFiles} data-testid="photo-file-input" />
           </Section>
 
           <Section title="A Note From You">
             <Field label="Anything you would like us to know?">
-              <textarea
-                data-testid="form-message"
-                rows={4}
-                value={form.message}
-                onChange={(e) => set("message", e.target.value)}
-                className={`${inputCls} resize-none`}
-              />
+              <textarea data-testid="form-message" rows={4} value={form.message} onChange={(e) => set("message", e.target.value)} className={`${inputCls} resize-none`} />
             </Field>
           </Section>
 
-          <label className="flex items-start gap-3 text-sm text-white/60 cursor-pointer">
+          <label className="flex items-start gap-3 text-sm text-coal-700 cursor-pointer">
             <input
               type="checkbox"
               checked={form.consent}
@@ -326,7 +238,7 @@ export default function ApplicationForm() {
               type="submit"
               disabled={submitting}
               data-testid="form-submit-btn"
-              className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 px-12 py-5 bg-brand-red hover:bg-[#ED1C24] disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs uppercase tracking-[0.32em] font-semibold transition-all duration-500 hover:shadow-[0_0_40px_rgba(217,22,39,0.55)]"
+              className="group w-full sm:w-auto inline-flex items-center justify-center gap-3 px-12 py-5 bg-brand-red hover:bg-brand-redBright disabled:opacity-60 disabled:cursor-not-allowed text-white text-xs uppercase tracking-[0.32em] font-semibold transition-all duration-500 hover:shadow-[0_0_40px_rgba(179,0,22,0.35)]"
             >
               {submitting ? (
                 <>
@@ -336,9 +248,7 @@ export default function ApplicationForm() {
                 <>Submit Application</>
               )}
             </button>
-            <p className="text-white/40 text-xs mt-6">
-              Response within 48 hours · Strictly confidential
-            </p>
+            <p className="text-coal-600 text-xs mt-6">Response within 48 hours · Strictly confidential</p>
           </div>
         </form>
       </div>
@@ -347,12 +257,12 @@ export default function ApplicationForm() {
 }
 
 const inputCls =
-  "w-full bg-transparent border-0 border-b border-white/15 focus:border-brand-red px-0 py-3 text-white placeholder-white/30 focus:outline-none focus:ring-0 transition-colors text-base";
+  "w-full bg-transparent border-0 border-b border-coal-900/20 focus:border-brand-red px-0 py-3 text-coal-900 placeholder-coal-600/50 focus:outline-none focus:ring-0 transition-colors text-base";
 
 function Field({ label, required, children }) {
   return (
     <label className="block">
-      <span className="text-[10px] uppercase tracking-[0.28em] text-white/50 mb-2 block">
+      <span className="text-[10px] uppercase tracking-[0.28em] text-coal-600 mb-2 block">
         {label} {required && <span className="text-brand-red">*</span>}
       </span>
       {children}
@@ -364,8 +274,8 @@ function Section({ title, children }) {
   return (
     <div>
       <div className="flex items-center gap-4 mb-8">
-        <h3 className="font-serif text-2xl text-white">{title}</h3>
-        <div className="flex-1 h-px bg-white/10" />
+        <h3 className="font-serif text-2xl text-coal-900">{title}</h3>
+        <div className="flex-1 h-px bg-coal-900/12" />
       </div>
       {children}
     </div>

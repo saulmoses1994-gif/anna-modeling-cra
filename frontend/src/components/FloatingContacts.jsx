@@ -54,7 +54,7 @@ export default function FloatingContacts() {
               data-testid={`contact-${it.key}-btn`}
               className="group flex items-center gap-3"
             >
-              <span className="bg-black/85 backdrop-blur border border-white/10 text-white text-[10px] uppercase tracking-[0.25em] px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:inline-block">
+              <span className="bg-coal-900 text-cream-50 text-[10px] uppercase tracking-[0.25em] px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300 hidden sm:inline-block">
                 {it.label}
               </span>
               <span
@@ -71,8 +71,8 @@ export default function FloatingContacts() {
         data-testid="floating-toggle-btn"
         onClick={() => setOpen(!open)}
         aria-label="Open contact menu"
-        className={`w-16 h-16 rounded-full text-white flex items-center justify-center shadow-[0_0_30px_rgba(217,22,39,0.55)] transition-all duration-300 ${
-          open ? "bg-ink-800 rotate-90" : "bg-brand-red hover:scale-110 animate-glow-pulse"
+        className={`w-16 h-16 rounded-full text-white flex items-center justify-center shadow-[0_8px_30px_rgba(179,0,22,0.45)] transition-all duration-300 ${
+          open ? "bg-coal-900 rotate-90" : "bg-brand-red hover:scale-110 animate-glow-pulse"
         }`}
       >
         {open ? <X size={24} /> : <MessageCircle size={24} fill="white" strokeWidth={1.2} />}

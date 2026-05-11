@@ -39,12 +39,29 @@ module.exports = {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         brand: {
-          wine: "#4A040E",
+          wine: "#6B0010",
           crimson: "#8B0000",
-          red: "#D91627",
+          red: "#B30016",
+          redBright: "#D91627",
           glow: "rgba(217, 22, 39, 0.18)",
-          gold: "#D4AF37",
+          gold: "#A0823D",
         },
+        cream: {
+          50: "#FAF6EE",
+          100: "#F4EDDE",
+          200: "#E8DCC4",
+          300: "#D9C8A8",
+        },
+        ivory: "#FFFEFB",
+        sand: "#EFE5D2",
+        coal: {
+          900: "#1A1410",
+          800: "#2D2520",
+          700: "#4A3F36",
+          600: "#7A6E60",
+          500: "#A39684",
+        },
+        // legacy keys still referenced in admin pages
         ink: {
           900: "#0A0A0A",
           800: "#121212",

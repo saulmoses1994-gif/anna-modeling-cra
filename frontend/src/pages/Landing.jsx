@@ -12,7 +12,7 @@ import FloatingContacts from "../components/FloatingContacts";
 
 export default function Landing() {
   return (
-    <div className="min-h-screen bg-ink-900 text-white" data-testid="landing-page">
+    <div className="min-h-screen bg-cream-50 text-coal-900" data-testid="landing-page">
       <Navbar />
       <main>
         <Hero />

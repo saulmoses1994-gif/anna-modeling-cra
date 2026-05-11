@@ -27,16 +27,15 @@ export default function Earnings() {
     <section
       id="earnings"
       data-testid="earnings-section"
-      className="relative section overflow-hidden"
+      className="relative section overflow-hidden bg-sand"
     >
-      {/* Background image */}
-      <div className="absolute inset-0 z-0">
+      <div className="absolute inset-0 z-0 opacity-30">
         <img
           src="https://images.unsplash.com/photo-1723516908282-b3c795e9416a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHw0fHxsdXh1cnklMjBob3RlbCUyMGxvYmJ5JTIwZGFya3xlbnwwfHx8fDE3Nzg1MzEyODV8MA&ixlib=rb-4.1.0&q=85"
-          alt="Luxury setting"
-          className="w-full h-full object-cover opacity-25"
+          alt=""
+          className="w-full h-full object-cover mix-blend-multiply"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black via-black/85 to-black/40" />
+        <div className="absolute inset-0 bg-gradient-to-r from-sand via-sand/85 to-sand/40" />
       </div>
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12">
@@ -44,12 +43,12 @@ export default function Earnings() {
           <div className="overline mb-6 flex items-center gap-3">
             <TrendingUp size={14} /> Compensation
           </div>
-          <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-white mb-6">
+          <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-coal-900 mb-6">
             Earn what you are
             <br />
             <span className="italic text-brand-red">truly worth.</span>
           </h2>
-          <p className="text-white/65 text-lg leading-relaxed max-w-2xl">
+          <p className="text-coal-700 text-lg leading-relaxed max-w-2xl">
             Transparent rates. Weekly payouts in cash or wire transfer. No
             hidden fees, no deductions for marketing or platform usage.
           </p>
@@ -62,8 +61,8 @@ export default function Earnings() {
               data-testid={`earnings-card-${i}`}
               className={`relative p-10 border transition-all duration-500 hover:-translate-y-1 ${
                 i === 2
-                  ? "bg-gradient-to-br from-brand-wine/40 to-ink-900 border-brand-red/40 lg:scale-[1.04]"
-                  : "bg-ink-800/60 border-white/8 hover:border-brand-red/30"
+                  ? "bg-coal-900 text-cream-50 border-brand-red/40 lg:scale-[1.04] shadow-2xl"
+                  : "bg-ivory border-coal-900/10 hover:border-brand-red/40 hover:shadow-xl"
               }`}
             >
               {i === 2 && (
@@ -71,22 +70,20 @@ export default function Earnings() {
                   Top Tier
                 </div>
               )}
-              <div className="text-[10px] uppercase tracking-[0.3em] text-white/50 mb-6">
+              <div className={`text-[10px] uppercase tracking-[0.3em] mb-6 ${i === 2 ? "text-cream-200" : "text-coal-600"}`}>
                 {t.label}
               </div>
               <div className="flex items-baseline gap-2 mb-3">
-                <span className="font-serif text-6xl text-white">{t.value}</span>
+                <span className={`font-serif text-6xl ${i === 2 ? "text-cream-50" : "text-coal-900"}`}>{t.value}</span>
               </div>
-              <div className="text-brand-red text-xs uppercase tracking-[0.25em] mb-6">
-                {t.sub}
-              </div>
-              <div className="h-px w-12 bg-white/15 mb-6" />
-              <p className="text-white/55 text-sm leading-relaxed">{t.detail}</p>
+              <div className="text-brand-red text-xs uppercase tracking-[0.25em] mb-6">{t.sub}</div>
+              <div className={`h-px w-12 mb-6 ${i === 2 ? "bg-cream-200/30" : "bg-coal-900/15"}`} />
+              <p className={`text-sm leading-relaxed ${i === 2 ? "text-cream-100" : "text-coal-700"}`}>{t.detail}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-16 flex flex-wrap items-center gap-x-12 gap-y-4 text-sm text-white/55">
+        <div className="mt-16 flex flex-wrap items-center gap-x-12 gap-y-4 text-sm text-coal-700">
           <div className="flex items-center gap-2">
             <span className="w-1 h-1 bg-brand-red rounded-full" /> Weekly payouts
           </div>

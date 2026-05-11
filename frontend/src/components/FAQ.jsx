@@ -39,11 +39,11 @@ const FAQS = [
 
 export default function FAQ() {
   return (
-    <section id="faq" data-testid="faq-section" className="section bg-ink-900 border-t border-white/5">
+    <section id="faq" data-testid="faq-section" className="section bg-cream-50 border-t border-coal-900/8">
       <div className="max-w-5xl mx-auto px-6 lg:px-12">
         <div className="mb-16 max-w-2xl">
           <div className="overline mb-6">Common Questions</div>
-          <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-white">
+          <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-coal-900">
             Everything you wonder, <span className="italic text-brand-red">answered.</span>
           </h2>
         </div>
@@ -53,13 +53,13 @@ export default function FAQ() {
             <AccordionItem
               key={i}
               value={`item-${i}`}
-              className="border-b border-white/10"
+              className="border-b border-coal-900/12"
               data-testid={`faq-item-${i}`}
             >
-              <AccordionTrigger className="text-left font-serif text-xl lg:text-2xl text-white hover:text-brand-red hover:no-underline py-7">
+              <AccordionTrigger className="text-left font-serif text-xl lg:text-2xl text-coal-900 hover:text-brand-red hover:no-underline py-7">
                 {f.q}
               </AccordionTrigger>
-              <AccordionContent className="text-white/65 text-base leading-relaxed pb-8 pr-8">
+              <AccordionContent className="text-coal-700 text-base leading-relaxed pb-8 pr-8">
                 {f.a}
               </AccordionContent>
             </AccordionItem>
