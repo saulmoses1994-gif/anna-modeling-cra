@@ -42,7 +42,7 @@ export default function FloatingContacts() {
   ];
 
   return (
-    <div className="fixed bottom-6 right-6 z-40 flex flex-col items-end gap-3" data-testid="floating-contacts">
+    <div className="fixed bottom-6 right-6 sm:bottom-20 sm:right-6 z-40 flex flex-col items-end gap-3" data-testid="floating-contacts">
       {open && (
         <div className="flex flex-col gap-3 animate-fade-up">
           {items.map((it) => (
