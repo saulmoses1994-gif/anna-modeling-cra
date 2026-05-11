@@ -11,9 +11,9 @@ export default function Hero() {
       {/* Background image */}
       <div className="absolute inset-0">
         <img
-          src="https://images.pexels.com/photos/30946873/pexels-photo-30946873.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1080&w=1920"
+          src="https://images.pexels.com/photos/16776462/pexels-photo-16776462/free-photo-of-portrait-of-blonde-woman.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1080&w=1920"
           alt="Editorial portrait"
-          className="w-full h-full object-cover object-[center_20%]"
+          className="w-full h-full object-cover object-[center_15%]"
         />
         <div className="absolute inset-0 hero-overlay" />
         <div className="absolute inset-0 bg-gradient-to-b from-black/40 via-transparent to-black" />
