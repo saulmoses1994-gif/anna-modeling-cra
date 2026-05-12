@@ -41,7 +41,7 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
         <a href="#top" data-testid="navbar-logo" className="flex items-baseline gap-2 group">
           <span className="font-serif text-2xl text-coal-900 tracking-tight">Anna</span>
-          <span className="font-serif text-2xl text-brand-red italic">Models</span>
+          <span className="font-serif text-2xl text-brand-red italic">Modeling</span>
         </a>
 
         <nav className="hidden lg:flex items-center gap-8 xl:gap-10">

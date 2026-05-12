@@ -10,7 +10,7 @@ export default function Footer() {
           <div>
             <div className="flex items-baseline gap-2 mb-5">
               <span className="font-serif text-3xl text-cream-50">Anna</span>
-              <span className="font-serif text-3xl text-brand-red italic">Models</span>
+              <span className="font-serif text-3xl text-brand-red italic">Modeling</span>
             </div>
             <p className="text-cream-200/80 text-sm max-w-md leading-relaxed">{t("footer.tagline")}</p>
           </div>
@@ -36,7 +36,7 @@ export default function Footer() {
         </div>
 
         <div className="pt-8 border-t border-cream-200/10 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 text-xs text-cream-200/60">
-          <div>© {new Date().getFullYear()} Anna Models · {t("footer.rights")}</div>
+          <div>© {new Date().getFullYear()} Anna Modeling · {t("footer.rights")}</div>
           <div className="flex gap-6 uppercase tracking-[0.25em]">
             <span>{t("footer.germany")}</span>
             <span>{t("footer.since")}</span>

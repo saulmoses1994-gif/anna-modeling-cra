@@ -32,7 +32,7 @@ export default function AdminLogin() {
       <div className="relative w-full max-w-md">
         <a href="/" className="flex items-baseline justify-center gap-2 mb-12">
           <span className="font-serif text-3xl text-white">Anna</span>
-          <span className="font-serif text-3xl text-brand-red italic">Models</span>
+          <span className="font-serif text-3xl text-brand-red italic">Modeling</span>
         </a>
 
         <div className="bg-ink-800/60 backdrop-blur-md border border-white/10 p-10">

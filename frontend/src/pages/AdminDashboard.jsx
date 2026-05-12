@@ -123,7 +123,7 @@ export default function AdminDashboard() {
         <div className="px-6 lg:px-10 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <span className="font-serif text-2xl text-white">Anna</span>
-            <span className="font-serif text-2xl text-brand-red italic">Models</span>
+            <span className="font-serif text-2xl text-brand-red italic">Modeling</span>
             <span className="ml-4 text-[10px] uppercase tracking-[0.3em] text-white/40 hidden sm:inline">Agency Portal</span>
           </div>
           <div className="flex items-center gap-5">
