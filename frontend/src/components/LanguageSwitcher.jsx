@@ -27,12 +27,13 @@ export default function LanguageSwitcher({ variant = "navbar" }) {
         aria-expanded={open}
         className={
           variant === "navbar"
-            ? "flex items-center gap-2 text-coal-700 hover:text-coal-900 text-[11px] uppercase tracking-[0.22em] transition-colors px-3 py-2 border border-coal-900/15 hover:border-brand-red/50"
+            ? "flex items-center gap-2 bg-ivory text-coal-900 hover:bg-brand-red hover:text-white text-xs uppercase tracking-[0.22em] font-semibold transition-all duration-300 px-3 sm:px-4 py-2.5 border border-coal-900/15 hover:border-brand-red shadow-sm"
             : "flex items-center gap-2 text-coal-800 text-[11px] uppercase tracking-[0.22em] border border-coal-900/15 px-3 py-2"
         }
       >
-        <Globe size={13} />
-        <span>{current.flag}</span>
+        <Globe size={14} />
+        <span className="font-bold">{current.flag}</span>
+        <span className="hidden sm:inline normal-case tracking-normal">{current.label}</span>
         <ChevronDown size={12} className={`transition-transform duration-300 ${open ? "rotate-180" : ""}`} />
       </button>
 
