@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from "react";
 import { apiClient } from "../lib/api";
+import { useT } from "../contexts/LangContext";
 
 export default function FloatingContacts() {
+  const { t } = useT();
   const [settings, setSettings] = useState({ whatsapp: "+49 151 0000 0000" });
 
   useEffect(() => {
@@ -12,21 +14,19 @@ export default function FloatingContacts() {
   }, []);
 
   const waNum = (settings.whatsapp || "").replace(/[^\d+]/g, "").replace(/^\+/, "");
-  const href = `https://wa.me/${waNum}?text=${encodeURIComponent(
-    "Hello Anna Models, I would like to apply.",
-  )}`;
+  const href = `https://wa.me/${waNum}?text=${encodeURIComponent(t("contacts.message"))}`;
 
   return (
     <a
       href={href}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp"
+      aria-label="WhatsApp"
       data-testid="floating-whatsapp-btn"
       className="group fixed bottom-24 right-4 sm:bottom-20 sm:right-6 z-40 flex items-center gap-3"
     >
       <span className="hidden sm:inline-flex items-center bg-coal-900 text-cream-50 text-[10px] uppercase tracking-[0.25em] px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-        WhatsApp
+        {t("contacts.whatsapp")}
       </span>
       <span className="w-14 h-14 sm:w-16 sm:h-16 bg-[#25D366] text-white rounded-full flex items-center justify-center shadow-[0_8px_30px_rgba(37,211,102,0.45)] hover:scale-110 transition-transform duration-300 animate-glow-pulse">
         <WhatsAppIcon />

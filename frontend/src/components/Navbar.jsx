@@ -1,16 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { useLocation } from "react-router-dom";
 import { Menu, X } from "lucide-react";
-
-const NAV_LINKS = [
-  { label: "Vision", href: "#vision" },
-  { label: "Earnings", href: "#earnings" },
-  { label: "Discretion", href: "#discretion" },
-  { label: "Voices", href: "#voices" },
-  { label: "FAQ", href: "#faq" },
-];
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useT } from "../contexts/LangContext";
 
 export default function Navbar() {
+  const { t } = useT();
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const location = useLocation();
@@ -25,6 +20,14 @@ export default function Navbar() {
   useEffect(() => {
     setOpen(false);
   }, [location.pathname]);
+
+  const NAV_LINKS = [
+    { key: "vision", href: "#vision" },
+    { key: "earnings", href: "#earnings" },
+    { key: "discretion", href: "#discretion" },
+    { key: "voices", href: "#voices" },
+    { key: "faq", href: "#faq" },
+  ];
 
   return (
     <header
@@ -41,36 +44,41 @@ export default function Navbar() {
           <span className="font-serif text-2xl text-brand-red italic">Models</span>
         </a>
 
-        <nav className="hidden md:flex items-center gap-10">
+        <nav className="hidden lg:flex items-center gap-8 xl:gap-10">
           {NAV_LINKS.map((l) => (
             <a
               key={l.href}
               href={l.href}
-              data-testid={`nav-${l.label.toLowerCase()}`}
-              className="text-[13px] uppercase tracking-[0.22em] text-coal-700 hover:text-coal-900 link-underline transition-colors"
+              data-testid={`nav-${l.key}`}
+              className="text-[12px] uppercase tracking-[0.22em] text-coal-700 hover:text-coal-900 link-underline transition-colors"
             >
-              {l.label}
+              {t(`nav.${l.key}`)}
             </a>
           ))}
         </nav>
 
-        <div className="hidden md:flex items-center gap-4">
+        <div className="hidden md:flex items-center gap-3">
+          <LanguageSwitcher />
           <a
             href="#apply"
             data-testid="navbar-apply-btn"
-            className="px-6 py-3 bg-brand-red hover:bg-brand-redBright text-white text-[11px] uppercase tracking-[0.28em] font-semibold transition-all duration-300 hover:shadow-[0_0_30px_rgba(179,0,22,0.35)]"
+            className="px-5 py-3 bg-brand-red hover:bg-brand-redBright text-white text-[11px] uppercase tracking-[0.28em] font-semibold transition-all duration-300 hover:shadow-[0_0_30px_rgba(179,0,22,0.35)]"
           >
-            Apply Now
+            {t("nav.apply")}
           </a>
         </div>
 
-        <button
-          data-testid="navbar-menu-toggle"
-          className="md:hidden text-coal-900"
-          onClick={() => setOpen(!open)}
-        >
-          {open ? <X size={24} /> : <Menu size={24} />}
-        </button>
+        <div className="md:hidden flex items-center gap-3">
+          <LanguageSwitcher />
+          <button
+            data-testid="navbar-menu-toggle"
+            className="text-coal-900"
+            onClick={() => setOpen(!open)}
+            aria-label="Menu"
+          >
+            {open ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
       </div>
 
       {open && (
@@ -85,14 +93,14 @@ export default function Navbar() {
                 href={l.href}
                 className="text-sm uppercase tracking-[0.22em] text-coal-800"
               >
-                {l.label}
+                {t(`nav.${l.key}`)}
               </a>
             ))}
             <a
               href="#apply"
               className="mt-2 px-6 py-3 bg-brand-red text-white text-xs uppercase tracking-[0.28em] font-semibold text-center"
             >
-              Apply Now
+              {t("nav.apply")}
             </a>
           </div>
         </div>

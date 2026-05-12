@@ -1,7 +1,9 @@
 import React from "react";
 import { ArrowRight } from "lucide-react";
+import { useT } from "../contexts/LangContext";
 
 export default function Hero() {
+  const { t } = useT();
   return (
     <section
       id="top"
@@ -23,7 +25,7 @@ export default function Hero() {
       <div className="relative z-10 max-w-7xl mx-auto px-5 sm:px-6 lg:px-12 w-full pt-24 pb-10 sm:pt-28 sm:pb-20 lg:pt-32 lg:pb-24">
         <div className="max-w-3xl">
           <div className="overline mb-4 sm:mb-6 opacity-0 animate-fade-up text-[10px] sm:text-xs" style={{ animationDelay: "0.1s" }}>
-            Now Casting · Germany · 2026
+            {t("hero.overline")}
           </div>
 
           <h1
@@ -31,19 +33,19 @@ export default function Hero() {
             className="headline text-coal-900 text-[2.5rem] leading-[1.05] sm:text-5xl sm:leading-tight lg:text-7xl xl:text-[88px] mb-5 sm:mb-8 opacity-0 animate-fade-up"
             style={{ animationDelay: "0.25s" }}
           >
-            Elevate Your
+            {t("hero.line1")}
             <br />
-            <span className="italic text-brand-red">Lifestyle.</span>{" "}
-            <span className="text-coal-800">On Your Terms.</span>
+            <span className="italic text-brand-red">{t("hero.line2")}</span>{" "}
+            <span className="text-coal-800">{t("hero.line3")}</span>
           </h1>
 
           <p
             className="text-coal-900 text-base sm:text-lg lg:text-xl leading-relaxed max-w-xl mb-7 sm:mb-10 opacity-0 animate-fade-up font-medium"
             style={{ animationDelay: "0.4s" }}
           >
-            Anna Models is a private, Germany-based agency representing
-            exceptional women. Earn up to <span className="text-brand-red font-semibold">€20,000 per month</span> with
-            absolute discretion and premium clientele.
+            {t("hero.subtitlePrefix")}
+            <span className="text-brand-red font-semibold">{t("hero.subtitleHighlight")}</span>
+            {t("hero.subtitleSuffix")}
           </p>
 
           <div
@@ -55,7 +57,7 @@ export default function Hero() {
               data-testid="hero-apply-btn"
               className="group inline-flex items-center justify-center gap-3 px-8 py-4 sm:px-9 bg-brand-red hover:bg-brand-redBright text-white text-xs uppercase tracking-[0.3em] sm:tracking-[0.32em] font-semibold transition-all duration-500 hover:shadow-[0_0_40px_rgba(179,0,22,0.4)] hover:scale-[1.02]"
             >
-              Begin Application
+              {t("hero.ctaApply")}
               <ArrowRight size={16} className="transition-transform duration-500 group-hover:translate-x-1" />
             </a>
             <a
@@ -63,7 +65,7 @@ export default function Hero() {
               data-testid="hero-learn-btn"
               className="text-coal-700 hover:text-coal-900 text-xs uppercase tracking-[0.3em] sm:tracking-[0.32em] font-semibold transition link-underline text-center sm:text-left py-2 sm:py-0"
             >
-              See Earnings
+              {t("hero.ctaEarnings")}
             </a>
           </div>
 
@@ -72,9 +74,9 @@ export default function Hero() {
             style={{ animationDelay: "0.75s" }}
           >
             {[
-              { v: "€500", l: "Per Hour" },
-              { v: "€20K+", l: "Per Month" },
-              { v: "100%", l: "Discretion" },
+              { v: "€500", l: t("hero.statHour") },
+              { v: "€20K+", l: t("hero.statMonth") },
+              { v: "100%", l: t("hero.statDiscretion") },
             ].map((s) => (
               <div key={s.l} className="border-l border-coal-900/15 pl-3 sm:pl-4">
                 <div className="font-serif text-2xl sm:text-3xl lg:text-4xl text-coal-900 leading-tight">{s.v}</div>
@@ -86,7 +88,7 @@ export default function Hero() {
       </div>
 
       <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-10 hidden md:flex flex-col items-center gap-2 text-coal-600/70">
-        <div className="text-[10px] uppercase tracking-[0.3em]">Scroll</div>
+        <div className="text-[10px] uppercase tracking-[0.3em]">{t("hero.scroll")}</div>
         <div className="w-px h-12 bg-gradient-to-b from-coal-700/40 to-transparent" />
       </div>
     </section>

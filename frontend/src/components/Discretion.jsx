@@ -1,30 +1,11 @@
 import React from "react";
 import { Lock, FileLock2, EyeOff, ShieldHalf } from "lucide-react";
+import { useT } from "../contexts/LangContext";
 
-const POINTS = [
-  {
-    icon: Lock,
-    title: "End-to-End Encryption",
-    text: "All client communication runs through encrypted, ephemeral channels.",
-  },
-  {
-    icon: EyeOff,
-    title: "Identity Protection",
-    text: "Your real name, address and personal social profiles are never shared.",
-  },
-  {
-    icon: FileLock2,
-    title: "Mandatory NDAs",
-    text: "Every client signs a binding non-disclosure agreement before introductions.",
-  },
-  {
-    icon: ShieldHalf,
-    title: "Security First",
-    text: "Comprehensive client vetting, ID verification and on-call security team.",
-  },
-];
+const ICONS = [Lock, EyeOff, FileLock2, ShieldHalf];
 
 export default function Discretion() {
+  const { t } = useT();
   return (
     <section
       id="discretion"
@@ -33,35 +14,29 @@ export default function Discretion() {
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
         <div>
-          <div className="overline mb-6">Privacy & Safety</div>
+          <div className="overline mb-6">{t("discretion.overline")}</div>
           <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-coal-900 mb-8">
-            Your name belongs <span className="italic text-brand-red">only to you.</span>
+            {t("discretion.line1")} <span className="italic text-brand-red">{t("discretion.line2")}</span>
           </h2>
-          <p className="text-coal-700 text-lg leading-relaxed mb-8">
-            We have spent years building the most discreet operational model in the
-            industry. Nothing about your work with Anna Models is ever exposed
-            online, geo-tagged, or stored beyond what regulation strictly requires.
-          </p>
+          <p className="text-coal-700 text-lg leading-relaxed mb-8">{t("discretion.intro")}</p>
           <div className="flex flex-wrap gap-3">
-            {["GDPR compliant", "No social media presence required", "Verified bookings only", "Optional ID"].map(
-              (tag) => (
-                <span
-                  key={tag}
-                  className="px-4 py-2 border border-coal-900/15 text-xs uppercase tracking-[0.2em] text-coal-700"
-                >
-                  {tag}
-                </span>
-              ),
-            )}
+            {[1, 2, 3, 4].map((n) => (
+              <span
+                key={n}
+                className="px-4 py-2 border border-coal-900/15 text-xs uppercase tracking-[0.2em] text-coal-700"
+              >
+                {t(`discretion.tag${n}`)}
+              </span>
+            ))}
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-px bg-coal-900/10">
-          {POINTS.map((p) => (
-            <div key={p.title} className="bg-ivory p-6 sm:p-8 hover:bg-cream-100 transition-colors duration-500">
-              <p.icon className="text-brand-red mb-5" size={22} strokeWidth={1.5} />
-              <h3 className="font-serif text-xl text-coal-900 mb-2">{p.title}</h3>
-              <p className="text-coal-700 text-sm leading-relaxed">{p.text}</p>
+          {ICONS.map((Icon, i) => (
+            <div key={i} className="bg-ivory p-6 sm:p-8 hover:bg-cream-100 transition-colors duration-500">
+              <Icon className="text-brand-red mb-5" size={22} strokeWidth={1.5} />
+              <h3 className="font-serif text-xl text-coal-900 mb-2">{t(`discretion.p${i + 1}.title`)}</h3>
+              <p className="text-coal-700 text-sm leading-relaxed">{t(`discretion.p${i + 1}.text`)}</p>
             </div>
           ))}
         </div>

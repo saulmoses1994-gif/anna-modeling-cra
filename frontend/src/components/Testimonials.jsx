@@ -1,31 +1,15 @@
 import React from "react";
 import { Quote } from "lucide-react";
+import { useT } from "../contexts/LangContext";
 
-const TESTIMONIALS = [
-  {
-    initial: "L.",
-    age: 26,
-    city: "München",
-    text:
-      "I came from a finance background looking for something more flexible. Six months in I've cleared more than my old yearly salary — and the team treats me like family.",
-  },
-  {
-    initial: "S.",
-    age: 24,
-    city: "Berlin",
-    text:
-      "What sets Anna apart is the respect. Clients are vetted, drivers are professional, and I can say no to any booking with zero pushback.",
-  },
-  {
-    initial: "M.",
-    age: 29,
-    city: "Frankfurt",
-    text:
-      "I travel internationally most weeks now. First class flights, suites, allowance for wardrobe — it stopped feeling like work a long time ago.",
-  },
+const META = [
+  { initial: "L.", age: 26, city: "München" },
+  { initial: "S.", age: 24, city: "Berlin" },
+  { initial: "M.", age: 29, city: "Frankfurt" },
 ];
 
 export default function Testimonials() {
+  const { t } = useT();
   return (
     <section id="voices" data-testid="testimonials-section" className="relative section overflow-hidden bg-cream-100">
       <div className="absolute inset-0 opacity-10">
@@ -38,16 +22,16 @@ export default function Testimonials() {
 
       <div className="relative z-10 max-w-7xl mx-auto px-6 lg:px-12">
         <div className="max-w-2xl mb-16">
-          <div className="overline mb-6">Voices From Within</div>
+          <div className="overline mb-6">{t("voices.overline")}</div>
           <h2 className="headline text-4xl sm:text-5xl lg:text-6xl text-coal-900">
-            Real women.
+            {t("voices.line1")}
             <br />
-            <span className="italic text-brand-red">Real lives.</span>
+            <span className="italic text-brand-red">{t("voices.line2")}</span>
           </h2>
         </div>
 
         <div className="grid lg:grid-cols-3 gap-4 sm:gap-6 lg:gap-8">
-          {TESTIMONIALS.map((t, i) => (
+          {META.map((m, i) => (
             <figure
               key={i}
               data-testid={`testimonial-${i}`}
@@ -55,15 +39,15 @@ export default function Testimonials() {
             >
               <Quote className="text-brand-red/60 mb-6" size={28} strokeWidth={1.2} />
               <blockquote className="font-serif text-lg sm:text-xl lg:text-2xl text-coal-900 leading-snug italic mb-6 sm:mb-8 flex-1">
-                "{t.text}"
+                "{t(`voices.t${i + 1}.text`)}"
               </blockquote>
               <div className="flex items-center gap-4 pt-6 border-t border-coal-900/10">
                 <div className="w-10 h-10 rounded-full bg-brand-red/10 border border-brand-red/30 flex items-center justify-center text-brand-red font-serif text-lg">
-                  {t.initial}
+                  {m.initial}
                 </div>
                 <div>
-                  <div className="text-sm text-coal-900">Anonymous · {t.age}</div>
-                  <div className="text-xs text-coal-600 uppercase tracking-[0.2em]">{t.city}</div>
+                  <div className="text-sm text-coal-900">{t("voices.anonymous")} · {m.age}</div>
+                  <div className="text-xs text-coal-600 uppercase tracking-[0.2em]">{m.city}</div>
                 </div>
               </div>
             </figure>

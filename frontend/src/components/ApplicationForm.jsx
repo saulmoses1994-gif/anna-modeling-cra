@@ -2,6 +2,7 @@ import React, { useRef, useState } from "react";
 import { Upload, X, Loader2, CheckCircle2 } from "lucide-react";
 import { apiClient, formatApiErrorDetail } from "../lib/api";
 import { toast } from "sonner";
+import { useT } from "../contexts/LangContext";
 
 const MAX_PHOTOS = 4;
 const MAX_PHOTO_BYTES = 1_500_000;
@@ -31,6 +32,7 @@ const initial = {
 };
 
 export default function ApplicationForm() {
+  const { t } = useT();
   const [form, setForm] = useState(initial);
   const [photos, setPhotos] = useState([]);
   const [submitting, setSubmitting] = useState(false);
@@ -46,14 +48,14 @@ export default function ApplicationForm() {
     for (const f of files) {
       if (next.length >= MAX_PHOTOS) break;
       if (f.size > MAX_PHOTO_BYTES) {
-        toast.error(`${f.name} is too large (max 1.5MB).`);
+        toast.error(t("apply.err.tooLarge", { name: f.name }));
         continue;
       }
       try {
         const data = await fileToBase64(f);
         next.push({ name: f.name, dataUrl: data });
       } catch {
-        toast.error(`Could not read ${f.name}`);
+        toast.error(t("apply.err.unreadable", { name: f.name }));
       }
     }
     setPhotos(next);
@@ -65,11 +67,11 @@ export default function ApplicationForm() {
   const submit = async (e) => {
     e.preventDefault();
     if (!form.consent) {
-      toast.error("Please confirm you are 18+ and consent to the privacy terms.");
+      toast.error(t("apply.err.consent"));
       return;
     }
     if (photos.length === 0) {
-      toast.error("Please upload at least one photo.");
+      toast.error(t("apply.err.noPhotos"));
       return;
     }
     setSubmitting(true);
@@ -85,7 +87,7 @@ export default function ApplicationForm() {
       setSuccess(true);
       setForm(initial);
       setPhotos([]);
-      toast.success("Application sent. We will be in touch within 48 hours.");
+      toast.success(t("apply.toast.success"));
     } catch (err) {
       toast.error(formatApiErrorDetail(err.response?.data?.detail) || err.message);
     } finally {
@@ -93,25 +95,25 @@ export default function ApplicationForm() {
     }
   };
 
+  const inputCls =
+    "w-full bg-transparent border-0 border-b border-coal-900/20 focus:border-brand-red px-0 py-3 text-coal-900 placeholder-coal-600/50 focus:outline-none focus:ring-0 transition-colors text-base";
+
   if (success) {
     return (
       <section id="apply" data-testid="apply-section" className="section bg-cream-100 border-t border-coal-900/8">
         <div className="max-w-2xl mx-auto px-6 text-center">
           <CheckCircle2 className="text-brand-red mx-auto mb-8" size={64} strokeWidth={1} />
-          <div className="overline mb-4">Application Received</div>
+          <div className="overline mb-4">{t("apply.success.overline")}</div>
           <h2 className="headline text-4xl sm:text-5xl text-coal-900 mb-6">
-            Thank you, <span className="italic text-brand-red">truly.</span>
+            {t("apply.success.line1")} <span className="italic text-brand-red">{t("apply.success.line2")}</span>
           </h2>
-          <p className="text-coal-700 text-lg leading-relaxed mb-10">
-            Our team reviews every application personally. You will hear from us
-            via WhatsApp or Email within 48 hours. All details remain strictly confidential.
-          </p>
+          <p className="text-coal-700 text-lg leading-relaxed mb-10">{t("apply.success.text")}</p>
           <button
             data-testid="application-submit-another"
             className="text-xs uppercase tracking-[0.3em] text-coal-700 hover:text-coal-900 link-underline"
             onClick={() => setSuccess(false)}
           >
-            Submit Another Application
+            {t("apply.success.again")}
           </button>
         </div>
       </section>
@@ -128,61 +130,56 @@ export default function ApplicationForm() {
 
       <div className="relative max-w-4xl mx-auto px-4 sm:px-6 lg:px-12">
         <div className="text-center mb-10 sm:mb-16">
-          <div className="overline mb-4 sm:mb-6">Step Forward</div>
+          <div className="overline mb-4 sm:mb-6">{t("apply.overline")}</div>
           <h2 className="headline text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-coal-900 mb-4 sm:mb-6">
-            Begin your <span className="italic text-brand-red">application.</span>
+            {t("apply.line1")} <span className="italic text-brand-red">{t("apply.line2")}</span>
           </h2>
-          <p className="text-coal-700 text-sm sm:text-base max-w-xl mx-auto px-2">
-            Your information is encrypted and seen only by our two-person review team.
-            Photos can be casual selfies — no professional shots required.
-          </p>
+          <p className="text-coal-700 text-sm sm:text-base max-w-xl mx-auto px-2">{t("apply.intro")}</p>
         </div>
 
         <form onSubmit={submit} data-testid="application-form" className="space-y-8 sm:space-y-10 bg-ivory border border-coal-900/8 p-5 sm:p-8 lg:p-12 shadow-sm">
-          <Section title="About You">
+          <FormSection title={t("apply.section.about")}>
             <Grid>
-              <Field label="Full Name" required>
+              <Field label={t("apply.field.name")} required>
                 <input data-testid="form-name" required value={form.name} onChange={(e) => set("name", e.target.value)} className={inputCls} />
               </Field>
-              <Field label="Age" required>
+              <Field label={t("apply.field.age")} required>
                 <input data-testid="form-age" required type="number" min={18} max={70} value={form.age} onChange={(e) => set("age", e.target.value)} className={inputCls} />
               </Field>
-              <Field label="Email" required>
+              <Field label={t("apply.field.email")} required>
                 <input data-testid="form-email" required type="email" value={form.email} onChange={(e) => set("email", e.target.value)} className={inputCls} />
               </Field>
-              <Field label="Phone / WhatsApp" required>
-                <input data-testid="form-phone" required value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+49 ..." className={inputCls} />
+              <Field label={t("apply.field.phone")} required>
+                <input data-testid="form-phone" required value={form.phone} onChange={(e) => set("phone", e.target.value)} placeholder="+49 …" className={inputCls} />
               </Field>
-              <Field label="City" required>
-                <input data-testid="form-city" required value={form.city} onChange={(e) => set("city", e.target.value)} placeholder="Berlin, Munich, Frankfurt..." className={inputCls} />
+              <Field label={t("apply.field.city")} required>
+                <input data-testid="form-city" required value={form.city} onChange={(e) => set("city", e.target.value)} placeholder={t("apply.ph.city")} className={inputCls} />
               </Field>
-              <Field label="Languages spoken">
-                <input data-testid="form-languages" value={form.languages} onChange={(e) => set("languages", e.target.value)} placeholder="German, English, Russian..." className={inputCls} />
+              <Field label={t("apply.field.languages")}>
+                <input data-testid="form-languages" value={form.languages} onChange={(e) => set("languages", e.target.value)} placeholder={t("apply.ph.languages")} className={inputCls} />
               </Field>
             </Grid>
-          </Section>
+          </FormSection>
 
-          <Section title="Measurements">
+          <FormSection title={t("apply.section.measurements")}>
             <Grid>
-              <Field label="Height (cm)">
+              <Field label={t("apply.field.height")}>
                 <input data-testid="form-height" type="number" min={140} max={210} value={form.height_cm} onChange={(e) => set("height_cm", e.target.value)} className={inputCls} />
               </Field>
-              <Field label="Weight (kg)">
+              <Field label={t("apply.field.weight")}>
                 <input data-testid="form-weight" type="number" min={40} max={150} value={form.weight_kg} onChange={(e) => set("weight_kg", e.target.value)} className={inputCls} />
               </Field>
-              <Field label="Dress size (EU)">
-                <input data-testid="form-dress-size" value={form.dress_size} onChange={(e) => set("dress_size", e.target.value)} placeholder="36, 38, 40..." className={inputCls} />
+              <Field label={t("apply.field.dress")}>
+                <input data-testid="form-dress-size" value={form.dress_size} onChange={(e) => set("dress_size", e.target.value)} placeholder={t("apply.ph.dress")} className={inputCls} />
               </Field>
-              <Field label="Availability">
-                <input data-testid="form-availability" value={form.availability} onChange={(e) => set("availability", e.target.value)} placeholder="Weekends, evenings, travel..." className={inputCls} />
+              <Field label={t("apply.field.availability")}>
+                <input data-testid="form-availability" value={form.availability} onChange={(e) => set("availability", e.target.value)} placeholder={t("apply.ph.availability")} className={inputCls} />
               </Field>
             </Grid>
-          </Section>
+          </FormSection>
 
-          <Section title="Photos">
-            <p className="text-coal-700 text-sm mb-6">
-              Up to {MAX_PHOTOS} photos. JPG or PNG, max 1.5MB each. One clear face photo plus full-body is ideal.
-            </p>
+          <FormSection title={t("apply.section.photos")}>
+            <p className="text-coal-700 text-sm mb-6">{t("apply.photos.help", { max: MAX_PHOTOS })}</p>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-4">
               {photos.map((p, i) => (
@@ -206,18 +203,18 @@ export default function ApplicationForm() {
                   className="aspect-[3/4] border border-dashed border-coal-900/20 hover:border-brand-red hover:bg-brand-red/5 flex flex-col items-center justify-center gap-2 text-coal-600 hover:text-brand-red transition"
                 >
                   <Upload size={20} />
-                  <span className="text-[10px] uppercase tracking-[0.25em]">Add Photo</span>
+                  <span className="text-[10px] uppercase tracking-[0.25em] text-center px-2">{t("apply.photos.add")}</span>
                 </button>
               )}
             </div>
             <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={handleFiles} data-testid="photo-file-input" />
-          </Section>
+          </FormSection>
 
-          <Section title="A Note From You">
-            <Field label="Anything you would like us to know?">
+          <FormSection title={t("apply.section.note")}>
+            <Field label={t("apply.field.message")}>
               <textarea data-testid="form-message" rows={4} value={form.message} onChange={(e) => set("message", e.target.value)} className={`${inputCls} resize-none`} />
             </Field>
-          </Section>
+          </FormSection>
 
           <label className="flex items-start gap-3 text-sm text-coal-700 cursor-pointer">
             <input
@@ -227,10 +224,7 @@ export default function ApplicationForm() {
               data-testid="form-consent"
               className="mt-1 w-4 h-4 accent-brand-red"
             />
-            <span>
-              I confirm that I am 18 years of age or older, the information provided is accurate, and
-              I consent to the confidential review of my application by Anna Models.
-            </span>
+            <span>{t("apply.consent")}</span>
           </label>
 
           <div className="pt-4">
@@ -242,22 +236,19 @@ export default function ApplicationForm() {
             >
               {submitting ? (
                 <>
-                  <Loader2 className="animate-spin" size={16} /> Sending...
+                  <Loader2 className="animate-spin" size={16} /> {t("apply.submitting")}
                 </>
               ) : (
-                <>Submit Application</>
+                t("apply.submit")
               )}
             </button>
-            <p className="text-coal-600 text-xs mt-6">Response within 48 hours · Strictly confidential</p>
+            <p className="text-coal-600 text-xs mt-6">{t("apply.disclaimer")}</p>
           </div>
         </form>
       </div>
     </section>
   );
 }
-
-const inputCls =
-  "w-full bg-transparent border-0 border-b border-coal-900/20 focus:border-brand-red px-0 py-3 text-coal-900 placeholder-coal-600/50 focus:outline-none focus:ring-0 transition-colors text-base";
 
 function Field({ label, required, children }) {
   return (
@@ -270,7 +261,7 @@ function Field({ label, required, children }) {
   );
 }
 
-function Section({ title, children }) {
+function FormSection({ title, children }) {
   return (
     <div>
       <div className="flex items-center gap-4 mb-8">

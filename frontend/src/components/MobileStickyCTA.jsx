@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { ArrowRight } from "lucide-react";
+import { useT } from "../contexts/LangContext";
 
 /**
  * Sticky bottom-of-screen "Apply Now" bar shown on mobile only,
@@ -7,6 +8,7 @@ import { ArrowRight } from "lucide-react";
  * the application section is on screen so it never overlaps the form.
  */
 export default function MobileStickyCTA() {
+  const { t } = useT();
   const [show, setShow] = useState(false);
 
   useEffect(() => {
@@ -37,7 +39,7 @@ export default function MobileStickyCTA() {
         data-testid="mobile-sticky-apply-btn"
         className="flex items-center justify-center gap-3 w-full bg-brand-red text-white py-4 text-xs uppercase tracking-[0.3em] font-semibold shadow-[0_8px_30px_rgba(179,0,22,0.4)]"
       >
-        Apply Now <ArrowRight size={16} />
+        {t("cta.applyNow")} <ArrowRight size={16} />
       </a>
     </div>
   );
