@@ -10,7 +10,7 @@ export default function Discretion() {
     <section
       id="discretion"
       data-testid="discretion-section"
-      className="relative section bg-cream-50 border-t border-coal-900/8"
+      className="relative section bg-cream-50 border-t border-coal-900/8 overflow-hidden"
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 grid lg:grid-cols-2 gap-16 lg:gap-24 items-center">
         <div>

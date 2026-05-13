@@ -7,7 +7,7 @@ const ICONS = [Crown, ShieldCheck, Clock, Plane, HeartHandshake, Sparkles];
 export default function Benefits() {
   const { t } = useT();
   return (
-    <section id="vision" data-testid="benefits-section" className="relative section bg-cream-50">
+    <section id="vision" data-testid="benefits-section" className="relative section bg-cream-50 overflow-hidden">
       <div className="max-w-7xl mx-auto px-6 lg:px-12">
         <div className="grid lg:grid-cols-[1fr_1.4fr] gap-16 lg:gap-24 items-start mb-20">
           <div>

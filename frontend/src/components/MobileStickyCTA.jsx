@@ -33,6 +33,7 @@ export default function MobileStickyCTA() {
       className={`fixed bottom-0 inset-x-0 z-30 md:hidden px-4 pb-4 pt-3 bg-gradient-to-t from-cream-50 via-cream-50/95 to-cream-50/0 transition-all duration-500 ${
         show ? "translate-y-0 opacity-100" : "translate-y-full opacity-0 pointer-events-none"
       }`}
+      style={{ paddingBottom: "calc(env(safe-area-inset-bottom) + 1rem)" }}
     >
       <a
         href="#apply"

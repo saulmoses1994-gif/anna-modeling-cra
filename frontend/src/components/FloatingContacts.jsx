@@ -23,7 +23,11 @@ export default function FloatingContacts() {
       rel="noopener noreferrer"
       aria-label="WhatsApp"
       data-testid="floating-whatsapp-btn"
-      className="group fixed bottom-24 right-4 sm:bottom-20 sm:right-6 z-40 flex items-center gap-3"
+      className="group fixed z-40 flex items-center gap-3"
+      style={{
+        right: "max(1rem, env(safe-area-inset-right))",
+        bottom: "calc(env(safe-area-inset-bottom) + 6rem)",
+      }}
     >
       <span className="hidden sm:inline-flex items-center bg-coal-900 text-cream-50 text-[10px] uppercase tracking-[0.25em] px-3 py-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
         {t("contacts.whatsapp")}

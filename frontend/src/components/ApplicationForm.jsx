@@ -124,7 +124,7 @@ export default function ApplicationForm() {
     <section
       id="apply"
       data-testid="apply-section"
-      className="relative section bg-cream-100 border-t border-coal-900/8"
+      className="relative section bg-cream-100 border-t border-coal-900/8 overflow-hidden"
     >
       <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[600px] h-[600px] rounded-full bg-brand-red/8 blur-[140px] pointer-events-none" />
 

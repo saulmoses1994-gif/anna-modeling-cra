@@ -12,7 +12,7 @@ export default function FAQ() {
   const ITEMS = [1, 2, 3, 4, 5, 6, 7];
 
   return (
-    <section id="faq" data-testid="faq-section" className="section bg-cream-50 border-t border-coal-900/8">
+    <section id="faq" data-testid="faq-section" className="section bg-cream-50 border-t border-coal-900/8 overflow-hidden">
       <div className="max-w-5xl mx-auto px-6 lg:px-12">
         <div className="mb-16 max-w-2xl">
           <div className="overline mb-6">{t("faq.overline")}</div>
