@@ -143,6 +143,43 @@ class SettingsModel(BaseModel):
     email: str = "contact@annamodels.de"
     hourly_rate_eur: int = 500
     max_monthly_eur: int = 20000
+    site_url: str = "https://anna-modeling.com"
+
+
+class ArticleBase(BaseModel):
+    title: str = Field(..., min_length=2, max_length=200)
+    slug: str = Field(..., min_length=2, max_length=200, pattern=r"^[a-z0-9\-]+$")
+    excerpt: Optional[str] = Field(None, max_length=500)
+    content_html: str = Field(..., min_length=1)
+    cover_image: Optional[str] = None  # data URL or external URL
+    cover_alt: Optional[str] = Field(None, max_length=200)
+    meta_title: Optional[str] = Field(None, max_length=200)
+    meta_description: Optional[str] = Field(None, max_length=300)
+    language: str = Field("de", pattern=r"^(de|en|ru|es|pt|pl)$")
+    status: str = Field("draft", pattern=r"^(draft|published)$")
+    published_at: Optional[str] = None  # ISO string
+    author: Optional[str] = Field("Anna Modeling", max_length=100)
+    category: Optional[str] = Field(None, max_length=100)
+
+
+class ArticleCreate(ArticleBase):
+    pass
+
+
+class ArticleUpdate(BaseModel):
+    title: Optional[str] = None
+    slug: Optional[str] = Field(None, pattern=r"^[a-z0-9\-]+$")
+    excerpt: Optional[str] = None
+    content_html: Optional[str] = None
+    cover_image: Optional[str] = None
+    cover_alt: Optional[str] = None
+    meta_title: Optional[str] = None
+    meta_description: Optional[str] = None
+    language: Optional[str] = Field(None, pattern=r"^(de|en|ru|es|pt|pl)$")
+    status: Optional[str] = Field(None, pattern=r"^(draft|published)$")
+    published_at: Optional[str] = None
+    author: Optional[str] = None
+    category: Optional[str] = None
 
 
 # ------------------------------------------------------------------
@@ -277,6 +314,135 @@ async def update_settings(payload: SettingsModel, admin: dict = Depends(get_curr
 
 
 # ------------------------------------------------------------------
+# Routes - Articles (Blog)
+# ------------------------------------------------------------------
+@api.get("/articles")
+async def list_articles(language: Optional[str] = None, limit: int = 100):
+    query = {"status": "published"}
+    if language:
+        query["language"] = language
+    docs = await db.articles.find(query, {"_id": 0, "content_html": 0}).sort("published_at", -1).to_list(limit)
+    return docs
+
+
+@api.get("/articles/{slug}")
+async def get_article(slug: str):
+    doc = await db.articles.find_one({"slug": slug, "status": "published"}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return doc
+
+
+@api.get("/admin/articles")
+async def list_admin_articles(admin: dict = Depends(get_current_admin), language: Optional[str] = None):
+    query = {}
+    if language:
+        query["language"] = language
+    docs = await db.articles.find(query, {"_id": 0, "content_html": 0}).sort("created_at", -1).to_list(500)
+    return docs
+
+
+@api.get("/admin/articles/{article_id}")
+async def get_admin_article(article_id: str, admin: dict = Depends(get_current_admin)):
+    doc = await db.articles.find_one({"id": article_id}, {"_id": 0})
+    if not doc:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return doc
+
+
+@api.post("/admin/articles", status_code=201)
+async def create_article(payload: ArticleCreate, admin: dict = Depends(get_current_admin)):
+    existing = await db.articles.find_one({"slug": payload.slug})
+    if existing:
+        raise HTTPException(status_code=409, detail="Slug already exists")
+    doc = payload.model_dump()
+    doc["id"] = str(uuid.uuid4())
+    now = datetime.now(timezone.utc).isoformat()
+    doc["created_at"] = now
+    doc["updated_at"] = now
+    if payload.status == "published" and not payload.published_at:
+        doc["published_at"] = now
+    await db.articles.insert_one(doc)
+    return {"ok": True, "id": doc["id"], "slug": doc["slug"]}
+
+
+@api.put("/admin/articles/{article_id}")
+async def update_article(article_id: str, payload: ArticleUpdate, admin: dict = Depends(get_current_admin)):
+    existing = await db.articles.find_one({"id": article_id})
+    if not existing:
+        raise HTTPException(status_code=404, detail="Article not found")
+    updates = {k: v for k, v in payload.model_dump(exclude_unset=True).items()}
+    if updates.get("slug") and updates["slug"] != existing["slug"]:
+        clash = await db.articles.find_one({"slug": updates["slug"]})
+        if clash:
+            raise HTTPException(status_code=409, detail="Slug already exists")
+    updates["updated_at"] = datetime.now(timezone.utc).isoformat()
+    if updates.get("status") == "published" and not existing.get("published_at") and not updates.get("published_at"):
+        updates["published_at"] = updates["updated_at"]
+    await db.articles.update_one({"id": article_id}, {"$set": updates})
+    return {"ok": True}
+
+
+@api.delete("/admin/articles/{article_id}")
+async def delete_article(article_id: str, admin: dict = Depends(get_current_admin)):
+    result = await db.articles.delete_one({"id": article_id})
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Article not found")
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------
+# Sitemap & Robots
+# ------------------------------------------------------------------
+from fastapi.responses import Response
+
+
+@api.get("/sitemap.xml")
+async def sitemap():
+    settings_doc = await db.settings.find_one({"id": "global"}, {"_id": 0})
+    site_url = (settings_doc or {}).get("site_url") or "https://anna-modeling.com"
+    site_url = site_url.rstrip("/")
+
+    langs = ["de", "en", "ru", "es", "pt", "pl"]
+    urls = [
+        {"loc": f"{site_url}/", "priority": "1.0", "changefreq": "weekly"},
+        {"loc": f"{site_url}/blog", "priority": "0.8", "changefreq": "daily"},
+    ]
+
+    articles = await db.articles.find(
+        {"status": "published"}, {"_id": 0, "slug": 1, "updated_at": 1, "language": 1}
+    ).to_list(5000)
+    for a in articles:
+        urls.append({
+            "loc": f"{site_url}/blog/{a['slug']}",
+            "lastmod": a.get("updated_at"),
+            "priority": "0.7",
+            "changefreq": "monthly",
+        })
+
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in urls:
+        parts.append("<url>")
+        parts.append(f"<loc>{u['loc']}</loc>")
+        if u.get("lastmod"):
+            parts.append(f"<lastmod>{u['lastmod']}</lastmod>")
+        parts.append(f"<changefreq>{u['changefreq']}</changefreq>")
+        parts.append(f"<priority>{u['priority']}</priority>")
+        parts.append("</url>")
+    parts.append("</urlset>")
+    return Response(content="".join(parts), media_type="application/xml")
+
+
+@api.get("/robots.txt")
+async def robots():
+    settings_doc = await db.settings.find_one({"id": "global"}, {"_id": 0})
+    site_url = (settings_doc or {}).get("site_url") or "https://anna-modeling.com"
+    body = f"User-agent: *\nAllow: /\nDisallow: /admin\n\nSitemap: {site_url.rstrip('/')}/api/sitemap.xml\n"
+    return Response(content=body, media_type="text/plain")
+
+
+# ------------------------------------------------------------------
 # Startup
 # ------------------------------------------------------------------
 @app.on_event("startup")
@@ -284,6 +450,8 @@ async def startup():
     await db.users.create_index("email", unique=True)
     await db.applications.create_index("created_at")
     await db.applications.create_index("status")
+    await db.articles.create_index("slug", unique=True)
+    await db.articles.create_index([("status", 1), ("published_at", -1)])
 
     existing = await db.users.find_one({"email": ADMIN_EMAIL.lower()})
     if existing is None:

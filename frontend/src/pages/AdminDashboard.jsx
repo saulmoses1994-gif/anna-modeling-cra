@@ -1,4 +1,5 @@
 import React, { useEffect, useState, useCallback } from "react";
+import { Link } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { apiClient } from "../lib/api";
 import { toast } from "sonner";
@@ -13,6 +14,7 @@ import {
   Bell,
   ChevronRight,
   Settings,
+  FileText,
 } from "lucide-react";
 import {
   Dialog,
@@ -127,6 +129,13 @@ export default function AdminDashboard() {
             <span className="ml-4 text-[10px] uppercase tracking-[0.3em] text-white/40 hidden sm:inline">Agency Portal</span>
           </div>
           <div className="flex items-center gap-5">
+            <Link
+              to="/admin/articles"
+              data-testid="nav-articles-btn"
+              className="text-white/60 hover:text-white transition flex items-center gap-2 text-xs uppercase tracking-[0.25em]"
+            >
+              <FileText size={14} /> <span className="hidden sm:inline">Articles</span>
+            </Link>
             <button
               data-testid="refresh-btn"
               onClick={fetchAll}

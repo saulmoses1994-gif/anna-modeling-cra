@@ -22,11 +22,12 @@ export default function Navbar() {
   }, [location.pathname]);
 
   const NAV_LINKS = [
-    { key: "vision", href: "#vision" },
-    { key: "earnings", href: "#earnings" },
-    { key: "discretion", href: "#discretion" },
-    { key: "voices", href: "#voices" },
-    { key: "faq", href: "#faq" },
+    { key: "vision", href: "/#vision" },
+    { key: "earnings", href: "/#earnings" },
+    { key: "discretion", href: "/#discretion" },
+    { key: "voices", href: "/#voices" },
+    { key: "blog", href: "/blog", isRoute: true },
+    { key: "faq", href: "/#faq" },
   ];
 
   return (
@@ -39,7 +40,11 @@ export default function Navbar() {
       }`}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-12 h-20 flex items-center justify-between">
-        <a href="#top" data-testid="navbar-logo" className="flex items-baseline gap-2 group">
+        <a
+          href="/"
+          data-testid="navbar-logo"
+          className="flex items-baseline gap-2 group"
+        >
           <span className="font-serif text-2xl text-coal-900 tracking-tight">Anna</span>
           <span className="font-serif text-2xl text-brand-red italic">Modeling</span>
         </a>
@@ -60,7 +65,7 @@ export default function Navbar() {
         <div className="hidden md:flex items-center gap-3">
           <LanguageSwitcher />
           <a
-            href="#apply"
+            href="/#apply"
             data-testid="navbar-apply-btn"
             className="px-5 py-3 bg-brand-red hover:bg-brand-redBright text-white text-[11px] uppercase tracking-[0.28em] font-semibold transition-all duration-300 hover:shadow-[0_0_30px_rgba(179,0,22,0.35)]"
           >
@@ -97,7 +102,7 @@ export default function Navbar() {
               </a>
             ))}
             <a
-              href="#apply"
+              href="/#apply"
               className="mt-2 px-6 py-3 bg-brand-red text-white text-xs uppercase tracking-[0.28em] font-semibold text-center"
             >
               {t("nav.apply")}

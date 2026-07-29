@@ -39,7 +39,7 @@ export default function Testimonials() {
             >
               <Quote className="text-brand-red/60 mb-6" size={28} strokeWidth={1.2} />
               <blockquote className="font-serif text-lg sm:text-xl lg:text-2xl text-coal-900 leading-snug italic mb-6 sm:mb-8 flex-1">
-                "{t(`voices.t${i + 1}.text`)}"
+                &ldquo;{t(`voices.t${i + 1}.text`)}&rdquo;
               </blockquote>
               <div className="flex items-center gap-4 pt-6 border-t border-coal-900/10">
                 <div className="w-10 h-10 rounded-full bg-brand-red/10 border border-brand-red/30 flex items-center justify-center text-brand-red font-serif text-lg">
