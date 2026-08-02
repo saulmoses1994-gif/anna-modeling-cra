@@ -49,6 +49,15 @@ engines receive fully populated HTML without executing JavaScript.
   schemas, and JS-disabled full-content rendering. Real HTTP 301 for
   changed slugs. Genuine 404 for unknown/draft/archived. 401 for invalid
   preview tokens. QA proof: `/app/test_reports/phase15_qa/REPORT.md`.
+- **Revision history + one-click restore (2026-08-02)**: Every article
+  save writes a full snapshot to `article_revisions`. Admin editor now has
+  a "History" button that opens a slide-over listing every revision
+  (kind: create/update/pre-restore, timestamp, author, DE/EN titles + word
+  counts, status). "Restore" first snapshots the current state as
+  `pre-restore`, then replaces the article with the historical snapshot —
+  making every restore itself reversible. Slug changes during restore
+  create real HTTP 301 redirects and clean up chains. History is bounded
+  to the last 50 revisions per article.
 
 ## Credentials
 See `/app/memory/test_credentials.md`. Admin password lives only in
@@ -65,13 +74,13 @@ See `/app/memory/test_credentials.md`. Admin password lives only in
 ### Phase 2 candidates
 - P1 — Resend email notification to owner on new application (Emergent-
   managed Resend integration, no user key needed).
-- P1 — Article revision history + one-click restore.
 - P1 — Scheduled publish/unpublish via APScheduler.
 - P1 — Multi-user roles (admin / editor / author).
 - P1 — Block editor upgrade: tables, callouts, reusable blocks.
 - P2 — Image compression pipeline (WebP/AVIF) + real object storage.
 - P2 — Category / tag / author dedicated CRUD pages.
 - P2 — Related-articles algorithm improvements + trending posts.
+- P2 — Revision diff view (side-by-side visual diff between two revisions).
 
 ## Next actions (post-user-review)
 1. Ask Support: does production route `/blog*` past the R2 SPA

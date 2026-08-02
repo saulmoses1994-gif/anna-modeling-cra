@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiClient, formatApiErrorDetail } from "../lib/api";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, Save, Upload, X, Plus, Trash2, ArrowUp, ArrowDown, AlertTriangle, CheckCircle2, Link2 } from "lucide-react";
+import { ArrowLeft, Eye, Save, Upload, X, Plus, Trash2, ArrowUp, ArrowDown, AlertTriangle, CheckCircle2, Link2, History, RotateCcw } from "lucide-react";
 import RichTextEditor from "../components/RichTextEditor";
 
 function toSlug(s) {
@@ -45,6 +45,10 @@ export default function AdminArticleEditor() {
   const [activeLang, setActiveLang] = useState("de");
   const [slugTouched, setSlugTouched] = useState({ de: false, en: false });
   const [linkPicker, setLinkPicker] = useState(null); // {articles:[], landmarks:[]}
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const [revisions, setRevisions] = useState([]);
+  const [revisionsLoading, setRevisionsLoading] = useState(false);
+  const [restoringId, setRestoringId] = useState(null);
   const fileRef = useRef(null);
 
   useEffect(() => {
@@ -156,6 +160,37 @@ export default function AdminArticleEditor() {
     } finally { setSaving(false); }
   };
 
+  const openHistory = async () => {
+    if (isNew) { toast.error("Save the article first to enable history."); return; }
+    setHistoryOpen(true);
+    setRevisionsLoading(true);
+    try {
+      const r = await apiClient.get(`/admin/blog/articles/${id}/revisions`);
+      setRevisions(r.data || []);
+    } catch {
+      toast.error("Failed to load revision history");
+    } finally { setRevisionsLoading(false); }
+  };
+
+  const restoreRevision = async (revisionId) => {
+    if (!window.confirm("Restore this revision? The current version will be saved automatically as a pre-restore snapshot so you can undo.")) return;
+    setRestoringId(revisionId);
+    try {
+      await apiClient.post(`/admin/blog/articles/${id}/revisions/${revisionId}/restore`);
+      toast.success("Revision restored");
+      // Reload article + revisions
+      const [art, revs] = await Promise.all([
+        apiClient.get(`/admin/blog/articles/${id}`),
+        apiClient.get(`/admin/blog/articles/${id}/revisions`),
+      ]);
+      setForm({ ...initial, ...art.data, de: { ...emptyLC, ...(art.data.de || {}) }, en: { ...emptyLC, ...(art.data.en || {}) } });
+      setSlugTouched({ de: !!(art.data.de?.slug), en: !!(art.data.en?.slug) });
+      setRevisions(revs.data || []);
+    } catch (err) {
+      toast.error(formatApiErrorDetail(err.response?.data?.detail) || "Restore failed");
+    } finally { setRestoringId(null); }
+  };
+
   const openPreview = async () => {
     try {
       if (isNew) { toast.error("Save the article first, then generate a preview."); return; }
@@ -185,6 +220,15 @@ export default function AdminArticleEditor() {
             </div>
             <button onClick={() => setPreview((p) => !p)} className={`inline-flex items-center gap-2 px-3 py-2 border text-xs uppercase tracking-[0.22em] ${preview ? "bg-coal-900 text-cream-50 border-coal-900" : "bg-ivory text-coal-800 border-coal-900/15 hover:border-brand-red"}`}><Eye size={13} /> {preview ? "Edit" : "Preview"}</button>
             <button onClick={openPreview} className="inline-flex items-center gap-2 px-3 py-2 border border-coal-900/15 bg-ivory text-coal-800 hover:border-brand-red text-xs uppercase tracking-[0.22em]"><Link2 size={13} /> Live</button>
+            <button
+              onClick={openHistory}
+              data-testid="history-btn"
+              disabled={isNew}
+              title={isNew ? "Save the article first" : "View revision history"}
+              className="inline-flex items-center gap-2 px-3 py-2 border border-coal-900/15 bg-ivory text-coal-800 hover:border-brand-red text-xs uppercase tracking-[0.22em] disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              <History size={13} /> History
+            </button>
             <button disabled={saving} onClick={() => save("draft")} className="inline-flex items-center gap-2 px-3 py-2 border border-coal-900/15 bg-ivory text-coal-800 hover:border-brand-red text-xs uppercase tracking-[0.22em] disabled:opacity-50"><Save size={13} /> Draft</button>
             <button disabled={saving} onClick={() => save("published")} data-testid="publish-btn" className="inline-flex items-center gap-2 px-4 py-2 bg-brand-red hover:bg-brand-redBright text-white text-xs uppercase tracking-[0.22em] font-semibold disabled:opacity-50">
               {form.status === "published" && !isNew ? "Update Live" : "Publish"}
@@ -326,6 +370,107 @@ export default function AdminArticleEditor() {
           </aside>
         </form>
       </main>
+
+      {historyOpen && (
+        <div
+          data-testid="history-drawer-overlay"
+          className="fixed inset-0 bg-black/50 z-50 flex justify-end"
+          onClick={() => setHistoryOpen(false)}
+        >
+          <aside
+            data-testid="history-drawer"
+            className="bg-ivory w-full max-w-md h-full overflow-y-auto shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-5 border-b border-coal-900/10 flex items-center justify-between">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.28em] text-coal-600">Revision</div>
+                <h3 className="font-serif text-2xl">History</h3>
+              </div>
+              <button
+                data-testid="history-close-btn"
+                onClick={() => setHistoryOpen(false)}
+                className="w-8 h-8 flex items-center justify-center hover:bg-coal-900/5"
+              >
+                <X size={16} />
+              </button>
+            </div>
+
+            <div className="p-6">
+              {revisionsLoading ? (
+                <p className="text-sm text-coal-600">Loading…</p>
+              ) : revisions.length === 0 ? (
+                <p className="text-sm text-coal-600">
+                  No revisions yet. The next time you save this article, a snapshot will appear here.
+                </p>
+              ) : (
+                <ul className="space-y-3">
+                  {revisions.map((r, idx) => {
+                    const s = r.summary || {};
+                    const ts = r.created_at ? new Date(r.created_at) : null;
+                    const isCurrent = idx === 0;
+                    return (
+                      <li
+                        key={r.id}
+                        data-testid={`revision-item-${r.id}`}
+                        className="border border-coal-900/10 bg-cream-50 p-4"
+                      >
+                        <div className="flex items-start justify-between gap-3 mb-2">
+                          <div>
+                            <div className="text-[10px] uppercase tracking-[0.28em] text-brand-red mb-1">
+                              {r.kind === "create"
+                                ? "Created"
+                                : r.kind === "pre-restore"
+                                ? "Auto-saved before restore"
+                                : "Edited"}
+                              {isCurrent && (
+                                <span className="ml-2 text-emerald-700 tracking-[0.22em]">· latest</span>
+                              )}
+                            </div>
+                            <div className="text-sm text-coal-900">
+                              {ts ? ts.toLocaleString() : ""}
+                            </div>
+                            <div className="text-xs text-coal-600 mt-0.5">
+                              by {r.author_name || r.author_email || "admin"}
+                            </div>
+                          </div>
+                          <button
+                            data-testid={`restore-btn-${r.id}`}
+                            onClick={() => restoreRevision(r.id)}
+                            disabled={restoringId === r.id}
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-coal-900 hover:bg-brand-red text-white text-[10px] uppercase tracking-[0.24em] disabled:opacity-50"
+                          >
+                            <RotateCcw size={11} /> {restoringId === r.id ? "Restoring…" : "Restore"}
+                          </button>
+                        </div>
+                        <div className="text-xs text-coal-700 space-y-0.5 mt-2 pt-2 border-t border-coal-900/10">
+                          <div>
+                            <span className="text-coal-500">Status:</span> {s.status || "—"}
+                          </div>
+                          {s.de_title && (
+                            <div>
+                              <span className="text-coal-500">DE:</span> {s.de_title}
+                              <span className="text-coal-500"> · </span>
+                              {s.word_count_de || 0} words
+                            </div>
+                          )}
+                          {s.en_title && (
+                            <div>
+                              <span className="text-coal-500">EN:</span> {s.en_title}
+                              <span className="text-coal-500"> · </span>
+                              {s.word_count_en || 0} words
+                            </div>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
+            </div>
+          </aside>
+        </div>
+      )}
 
       {linkPicker && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-6" onClick={() => setLinkPicker(null)}>

@@ -318,6 +318,7 @@ async def admin_create_article(payload: ArticleModel, admin: dict = Depends(get_
     if payload.status == "published" and not payload.published_at:
         doc["published_at"] = now
     await db.articles.insert_one(doc)
+    await _snapshot_revision(doc, admin, "create")
     return {"ok": True, "id": doc["id"]}
 
 
@@ -372,6 +373,8 @@ async def admin_update_article(article_id: str, payload: ArticleModel, admin: di
                 {"to_slug": old_en, "language": "en"},
                 {"$set": {"to_slug": new_en}},
             )
+    # Snapshot revision (uses the pre-update document to preserve history of what was live)
+    await _snapshot_revision(existing, admin, "update")
     return {"ok": True}
 
 
@@ -380,7 +383,142 @@ async def admin_delete_article(article_id: str, admin: dict = Depends(get_curren
     result = await db.articles.delete_one({"id": article_id})
     if result.deleted_count == 0:
         raise HTTPException(status_code=404, detail="Article not found")
+    # Also drop the revision history for the deleted article.
+    await db.article_revisions.delete_many({"article_id": article_id})
     return {"ok": True}
+
+
+# ------------------------------------------------------------------
+# Article revisions (versioning + one-click restore)
+# ------------------------------------------------------------------
+def _revision_summary(article: dict) -> dict:
+    """Short human-readable summary for the revision list UI."""
+    de = article.get("de") or {}
+    en = article.get("en") or {}
+    return {
+        "status": article.get("status"),
+        "de_title": de.get("title", ""),
+        "de_slug": de.get("slug", ""),
+        "en_title": en.get("title", ""),
+        "en_slug": en.get("slug", ""),
+        "word_count_de": _word_count(de.get("content_html", "")),
+        "word_count_en": _word_count(en.get("content_html", "")),
+        "cover_image": bool(article.get("cover_image")),
+    }
+
+
+async def _snapshot_revision(article: dict, admin: dict, kind: str) -> str:
+    """Persist a full snapshot of the article as a revision."""
+    aid = article.get("id")
+    if not aid:
+        return ""
+    snap = {k: v for k, v in article.items() if k != "_id"}
+    rid = str(uuid.uuid4())
+    doc = {
+        "id": rid,
+        "article_id": aid,
+        "kind": kind,  # 'create' | 'update' | 'pre-restore'
+        "created_at": datetime.now(timezone.utc).isoformat(),
+        "author_id": (admin or {}).get("id"),
+        "author_email": (admin or {}).get("email"),
+        "author_name": (admin or {}).get("name") or (admin or {}).get("email") or "admin",
+        "summary": _revision_summary(snap),
+        "snapshot": snap,
+    }
+    await db.article_revisions.insert_one(doc)
+    # Keep the last 50 revisions per article to bound growth.
+    old = await db.article_revisions.find(
+        {"article_id": aid}, {"_id": 1, "created_at": 1},
+    ).sort("created_at", -1).skip(50).to_list(1000)
+    if old:
+        await db.article_revisions.delete_many({"_id": {"$in": [o["_id"] for o in old]}})
+    return rid
+
+
+@api.get("/admin/blog/articles/{article_id}/revisions")
+async def admin_list_revisions(article_id: str, admin: dict = Depends(get_current_admin)):
+    art = await db.articles.find_one({"id": article_id})
+    if not art:
+        raise HTTPException(status_code=404, detail="Article not found")
+    docs = await db.article_revisions.find(
+        {"article_id": article_id},
+        {"_id": 0, "snapshot": 0},
+    ).sort("created_at", -1).to_list(200)
+    return docs
+
+
+@api.get("/admin/blog/articles/{article_id}/revisions/{revision_id}")
+async def admin_get_revision(article_id: str, revision_id: str, admin: dict = Depends(get_current_admin)):
+    doc = await db.article_revisions.find_one(
+        {"article_id": article_id, "id": revision_id},
+        {"_id": 0},
+    )
+    if not doc:
+        raise HTTPException(status_code=404, detail="Revision not found")
+    return doc
+
+
+@api.post("/admin/blog/articles/{article_id}/revisions/{revision_id}/restore")
+async def admin_restore_revision(article_id: str, revision_id: str, admin: dict = Depends(get_current_admin)):
+    """Restore an article to a previous revision. Snapshots the current state
+    first (as kind='pre-restore') so the restore itself is reversible.
+    Note: slug conflicts with OTHER published articles will 409.
+    """
+    current = await db.articles.find_one({"id": article_id})
+    if not current:
+        raise HTTPException(status_code=404, detail="Article not found")
+    rev = await db.article_revisions.find_one({"article_id": article_id, "id": revision_id})
+    if not rev:
+        raise HTTPException(status_code=404, detail="Revision not found")
+
+    snap = rev.get("snapshot") or {}
+    de_slug = (snap.get("de") or {}).get("slug", "")
+    en_slug = (snap.get("en") or {}).get("slug", "")
+    cur_de_slug = (current.get("de") or {}).get("slug", "")
+    cur_en_slug = (current.get("en") or {}).get("slug", "")
+
+    # If the restored slug is different from current and collides with a
+    # different article, reject with 409 (preserves unique-slug guarantee).
+    if de_slug and de_slug != cur_de_slug:
+        await _check_slug_conflict(de_slug, "de", exclude_id=article_id)
+    if en_slug and en_slug != cur_en_slug:
+        await _check_slug_conflict(en_slug, "en", exclude_id=article_id)
+
+    # Snapshot current state before overwriting so the admin can undo.
+    await _snapshot_revision(current, admin, "pre-restore")
+
+    # Build the restored document. Preserve the article id + created_at;
+    # bump updated_at; keep the original published_at if it existed on
+    # the snapshot, else fall back to the current article's value.
+    now = datetime.now(timezone.utc).isoformat()
+    restored = {k: v for k, v in snap.items() if k not in ("_id",)}
+    restored["id"] = article_id
+    restored["created_at"] = current.get("created_at") or snap.get("created_at") or now
+    restored["updated_at"] = now
+    if not restored.get("published_at"):
+        restored["published_at"] = current.get("published_at")
+
+    # Manage 301 redirects if the current live slug differs from the restored slug.
+    if current.get("status") == "published":
+        if cur_de_slug and de_slug and cur_de_slug != de_slug:
+            await db.redirects.delete_many({"from_slug": de_slug, "language": "de"})
+            await db.redirects.update_one(
+                {"from_slug": cur_de_slug, "language": "de"},
+                {"$set": {"from_slug": cur_de_slug, "to_slug": de_slug, "language": "de", "article_id": article_id, "created_at": now}},
+                upsert=True,
+            )
+            await db.redirects.update_many({"to_slug": cur_de_slug, "language": "de"}, {"$set": {"to_slug": de_slug}})
+        if cur_en_slug and en_slug and cur_en_slug != en_slug:
+            await db.redirects.delete_many({"from_slug": en_slug, "language": "en"})
+            await db.redirects.update_one(
+                {"from_slug": cur_en_slug, "language": "en"},
+                {"$set": {"from_slug": cur_en_slug, "to_slug": en_slug, "language": "en", "article_id": article_id, "created_at": now}},
+                upsert=True,
+            )
+            await db.redirects.update_many({"to_slug": cur_en_slug, "language": "en"}, {"$set": {"to_slug": en_slug}})
+
+    await db.articles.replace_one({"id": article_id}, restored)
+    return {"ok": True, "restored_from": revision_id, "at": now}
 
 
 @api.post("/admin/blog/articles/{article_id}/duplicate", status_code=201)
@@ -735,6 +873,8 @@ async def startup():
     await db.articles.create_index("en.slug", unique=True, partialFilterExpression={"en.slug": {"$type": "string", "$gt": ""}})
     await db.articles.create_index([("status", 1), ("published_at", -1)])
     await db.redirects.create_index([("from_slug", 1), ("language", 1)], unique=True)
+    await db.article_revisions.create_index([("article_id", 1), ("created_at", -1)])
+    await db.article_revisions.create_index("id", unique=True, sparse=True)
 
     existing = await db.users.find_one({"email": ADMIN_EMAIL.lower()})
     if existing is None:
