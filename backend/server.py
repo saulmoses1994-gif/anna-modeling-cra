@@ -1316,6 +1316,16 @@ async def _serve_article(request, slug: str, lang: str):
                 return HTMLResponse(status_code=404, content="<h1>404</h1>")
             if slug != aid and slug != (doc.get(lang, {}) or {}).get("slug"):
                 return HTMLResponse(status_code=401, content="<h1>401 Token/URL mismatch</h1>")
+            # Enforce revocation: token issued-at (iat) must be >= article.preview_epoch.
+            epoch = doc.get("preview_epoch")
+            if epoch:
+                try:
+                    epoch_dt = datetime.fromisoformat(epoch.replace("Z", "+00:00"))
+                    issued = p.get("iat")
+                    if issued and datetime.fromtimestamp(issued, tz=timezone.utc) < epoch_dt:
+                        return HTMLResponse(status_code=401, content="<h1>401 Preview token revoked</h1>")
+                except (ValueError, TypeError):
+                    pass
             return HTMLResponse(_render_ssr_article(doc, lang, site_url, is_preview=True))
         except jwt.PyJWTError:
             return HTMLResponse(status_code=401, content="<h1>401 Invalid preview token</h1>")

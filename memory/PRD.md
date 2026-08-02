@@ -58,6 +58,31 @@ engines receive fully populated HTML without executing JavaScript.
   making every restore itself reversible. Slug changes during restore
   create real HTTP 301 redirects and clean up chains. History is bounded
   to the last 50 revisions per article.
+- **Phase 2 — Scheduled publish/unpublish (2026-08-02)**: Article model
+  gained `unpublish_at`. Async watcher runs every 60s and:
+  - promotes `status=scheduled` → `published` when `scheduled_at ≤ now`,
+  - archives `status=published` → `archived` when `unpublish_at ≤ now`.
+  Every transition is captured as a revision (`schedule-publish` /
+  `schedule-unpublish`). Admin can manually tick via
+  `POST /api/admin/blog/scheduler/tick` and preview upcoming via
+  `GET /api/admin/blog/scheduler/upcoming`. UI: **Schedule** button in
+  toolbar + **Auto-publish at** / **Auto-unpublish at** datetime pickers.
+- **Phase 2 — Revision diff view (2026-08-02)**: Two-checkbox selection
+  inside the History drawer opens a "What changed" modal with
+  field-by-field diffs (title, slug, excerpt, meta, content) rendered
+  with the `diff` library — added text in emerald, removed text in rose
+  strike-through. Chronological (older → newer) automatic.
+- **Phase 2 — Block editor upgrade (2026-08-02)**: TipTap editor gained:
+  - **Tables** (`@tiptap/extension-table` + row/header/cell, resizable, 3×3 insert)
+  - **Callouts** — custom `Callout` node with tones `info` / `warn` / `success`,
+    rendered on both the editor and SSR pages with cohesive brand colours
+  - **Reusable blocks** — save any snippet of HTML (title + body) to a
+    library and insert it into any article with one click. `Save selection
+    as block` captures the current selection as clipboard-safe HTML.
+- **Phase 2 — Preview-token revocation for SSR (2026-08-02)**: The SSR
+  path now enforces the `preview_epoch` revocation check (previously only
+  the JSON `/api/blog/preview` endpoint did). Verified: revoked tokens
+  return 401 on `/blog/{slug}?preview=…`; newly issued tokens keep working.
 
 ## Credentials
 See `/app/memory/test_credentials.md`. Admin password lives only in
@@ -73,14 +98,16 @@ See `/app/memory/test_credentials.md`. Admin password lives only in
 
 ### Phase 2 candidates
 - P1 — Resend email notification to owner on new application (Emergent-
-  managed Resend integration, no user key needed).
-- P1 — Scheduled publish/unpublish via APScheduler.
-- P1 — Multi-user roles (admin / editor / author).
-- P1 — Block editor upgrade: tables, callouts, reusable blocks.
+  managed Resend integration, no user key needed). **Held pending
+  production deploy.**
+- P1 — Multi-user roles (admin / editor / author). **Held pending
+  production deploy.**
 - P2 — Image compression pipeline (WebP/AVIF) + real object storage.
+  **Held pending production deploy.**
 - P2 — Category / tag / author dedicated CRUD pages.
 - P2 — Related-articles algorithm improvements + trending posts.
-- P2 — Revision diff view (side-by-side visual diff between two revisions).
+- P2 — Snippets: edit (PUT) endpoint + reorder in library UI.
+- P2 — server.py refactor: split into `routes/`, `services/`, `ssr/` modules (~1370 lines now).
 
 ## Next actions (post-user-review)
 1. Ask Support: does production route `/blog*` past the R2 SPA
