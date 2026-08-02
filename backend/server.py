@@ -181,6 +181,7 @@ class ArticleModel(BaseModel):
     follow_flag: bool = True
     published_at: Optional[str] = None
     scheduled_at: Optional[str] = None
+    unpublish_at: Optional[str] = None
     featured: bool = False
     faqs: List[FaqItem] = Field(default_factory=list)
     canonical_de: Optional[str] = None
@@ -310,6 +311,8 @@ async def admin_create_article(payload: ArticleModel, admin: dict = Depends(get_
         await _check_slug_conflict(payload.de.slug, "de")
     if payload.en.slug:
         await _check_slug_conflict(payload.en.slug, "en")
+    if payload.status == "scheduled" and not payload.scheduled_at:
+        raise HTTPException(status_code=400, detail="scheduled_at is required when status is 'scheduled'.")
     doc = payload.model_dump()
     doc["id"] = str(uuid.uuid4())
     now = datetime.now(timezone.utc).isoformat()
@@ -338,6 +341,8 @@ async def admin_update_article(article_id: str, payload: ArticleModel, admin: di
         await _check_slug_conflict(new_de, "de", exclude_id=article_id)
     if new_en and new_en != old_en:
         await _check_slug_conflict(new_en, "en", exclude_id=article_id)
+    if payload.status == "scheduled" and not payload.scheduled_at:
+        raise HTTPException(status_code=400, detail="scheduled_at is required when status is 'scheduled'.")
 
     updates = payload.model_dump()
     updates["updated_at"] = datetime.now(timezone.utc).isoformat()
@@ -386,6 +391,27 @@ async def admin_delete_article(article_id: str, admin: dict = Depends(get_curren
     # Also drop the revision history for the deleted article.
     await db.article_revisions.delete_many({"article_id": article_id})
     return {"ok": True}
+
+
+@api.post("/admin/blog/scheduler/tick")
+async def admin_scheduler_tick(admin: dict = Depends(get_current_admin)):
+    """Manually trigger the schedule watcher (useful for QA)."""
+    return await _run_schedule_transitions()
+
+
+@api.get("/admin/blog/scheduler/upcoming")
+async def admin_scheduler_upcoming(admin: dict = Depends(get_current_admin)):
+    """Preview what will transition soon."""
+    now_iso = datetime.now(timezone.utc).isoformat()
+    scheduled = await db.articles.find(
+        {"status": "scheduled", "scheduled_at": {"$ne": None}},
+        {"_id": 0, "id": 1, "status": 1, "scheduled_at": 1, "de.title": 1, "en.title": 1},
+    ).sort("scheduled_at", 1).to_list(50)
+    unpublish = await db.articles.find(
+        {"status": "published", "unpublish_at": {"$ne": None}},
+        {"_id": 0, "id": 1, "status": 1, "unpublish_at": 1, "de.title": 1, "en.title": 1},
+    ).sort("unpublish_at", 1).to_list(50)
+    return {"now": now_iso, "scheduled_to_publish": scheduled, "scheduled_to_unpublish": unpublish}
 
 
 # ------------------------------------------------------------------
@@ -663,6 +689,44 @@ async def admin_internal_links(admin: dict = Depends(get_current_admin), lang: s
 
 
 # ------------------------------------------------------------------
+# Reusable content blocks (snippets)
+# ------------------------------------------------------------------
+class SnippetIn(BaseModel):
+    title: str = Field(..., min_length=1, max_length=120)
+    html: str = Field(..., min_length=1, max_length=20_000)
+
+
+@api.get("/admin/blog/snippets")
+async def admin_list_snippets(admin: dict = Depends(get_current_admin)):
+    docs = await db.article_snippets.find({}, {"_id": 0}).sort("updated_at", -1).to_list(500)
+    return docs
+
+
+@api.post("/admin/blog/snippets", status_code=201)
+async def admin_create_snippet(payload: SnippetIn, admin: dict = Depends(get_current_admin)):
+    now = datetime.now(timezone.utc).isoformat()
+    doc = {
+        "id": str(uuid.uuid4()),
+        "title": payload.title.strip(),
+        "html": payload.html,
+        "created_at": now,
+        "updated_at": now,
+        "author_id": admin.get("id"),
+    }
+    await db.article_snippets.insert_one(doc)
+    doc.pop("_id", None)
+    return doc
+
+
+@api.delete("/admin/blog/snippets/{snippet_id}")
+async def admin_delete_snippet(snippet_id: str, admin: dict = Depends(get_current_admin)):
+    r = await db.article_snippets.delete_one({"id": snippet_id})
+    if r.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Snippet not found")
+    return {"ok": True}
+
+
+# ------------------------------------------------------------------
 # Routes - Public
 # ------------------------------------------------------------------
 @api.get("/")
@@ -900,6 +964,67 @@ async def startup():
         defaults["id"] = "global"
         await db.settings.insert_one(defaults)
 
+    # Kick off the schedule watcher (auto publish / unpublish).
+    import asyncio
+    asyncio.create_task(_schedule_watcher())
+
+
+async def _run_schedule_transitions() -> dict:
+    """Promote any due scheduled articles and archive any due unpublish articles.
+    Returns a small report dict — also used by the admin manual-tick endpoint.
+    """
+    now_iso = datetime.now(timezone.utc).isoformat()
+    published = []
+    archived = []
+
+    # scheduled -> published when scheduled_at <= now
+    async for doc in db.articles.find({
+        "status": "scheduled",
+        "scheduled_at": {"$ne": None, "$lte": now_iso},
+    }):
+        aid = doc.get("id")
+        await db.articles.update_one(
+            {"id": aid},
+            {"$set": {
+                "status": "published",
+                "published_at": doc.get("published_at") or now_iso,
+                "updated_at": now_iso,
+            }},
+        )
+        # Snapshot the transition for the revision log
+        await _snapshot_revision({**doc, "status": "published"}, {"id": "system", "email": "scheduler@system", "name": "Scheduler"}, "schedule-publish")
+        published.append(aid)
+        logger.info("Scheduler: published article %s", aid)
+
+    # published -> archived when unpublish_at <= now
+    async for doc in db.articles.find({
+        "status": "published",
+        "unpublish_at": {"$ne": None, "$lte": now_iso},
+    }):
+        aid = doc.get("id")
+        await db.articles.update_one(
+            {"id": aid},
+            {"$set": {"status": "archived", "updated_at": now_iso}},
+        )
+        await _snapshot_revision({**doc, "status": "archived"}, {"id": "system", "email": "scheduler@system", "name": "Scheduler"}, "schedule-unpublish")
+        archived.append(aid)
+        logger.info("Scheduler: archived article %s", aid)
+
+    return {"published": published, "archived": archived, "at": now_iso}
+
+
+async def _schedule_watcher():
+    """Runs forever alongside the app, ticking once per minute."""
+    import asyncio
+    # Short initial delay so the app finishes booting before we hit Mongo.
+    await asyncio.sleep(10)
+    while True:
+        try:
+            await _run_schedule_transitions()
+        except Exception as e:  # never let the loop die
+            logger.exception("Scheduler tick failed: %s", e)
+        await asyncio.sleep(60)
+
 
 @app.on_event("shutdown")
 async def shutdown():
@@ -1068,6 +1193,15 @@ h1{{font-size:2.5rem;line-height:1.05}}h2{{font-size:1.875rem;margin-top:2.5rem}
 article p{{line-height:1.75;color:#1A1410;margin:1rem 0}}
 article ul,article ol{{padding-left:1.5rem;line-height:1.75}}
 article blockquote{{border-left:3px solid #B30016;padding-left:1rem;color:#4A3F36;font-style:italic}}
+article table{{border-collapse:collapse;width:100%;margin:1.5rem 0;font-size:0.95rem}}
+article table td,article table th{{border:1px solid rgba(26,20,16,0.2);padding:0.6rem 0.8rem;text-align:left;vertical-align:top}}
+article table th{{background:#F5EFE3;font-weight:600;font-family:'Manrope',sans-serif}}
+article .callout{{border-left:3px solid;padding:1rem 1.25rem;margin:1.5rem 0;background:#FAF6EE}}
+article .callout > *:first-child{{margin-top:0}}
+article .callout > *:last-child{{margin-bottom:0}}
+article .callout-info{{border-color:#4A6FA5;background:#EDF2F9}}
+article .callout-warn{{border-color:#B58900;background:#FCF6E6}}
+article .callout-success{{border-color:#2E7D5B;background:#EAF5EF}}
 .excerpt{{color:#4A3F36;font-size:1.125rem;line-height:1.6;margin-bottom:1.5rem}}
 .category{{font-size:0.625rem;text-transform:uppercase;letter-spacing:0.28em;color:#B30016;margin-bottom:1rem}}
 .back{{margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(26,20,16,0.1)}}

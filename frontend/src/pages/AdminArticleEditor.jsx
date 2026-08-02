@@ -2,8 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { apiClient, formatApiErrorDetail } from "../lib/api";
 import { toast } from "sonner";
-import { ArrowLeft, Eye, Save, Upload, X, Plus, Trash2, ArrowUp, ArrowDown, AlertTriangle, CheckCircle2, Link2, History, RotateCcw } from "lucide-react";
+import { ArrowLeft, Eye, Save, Upload, X, Plus, Trash2, ArrowUp, ArrowDown, AlertTriangle, CheckCircle2, Link2, History, RotateCcw, Clock, GitCompare } from "lucide-react";
 import RichTextEditor from "../components/RichTextEditor";
+import { diffWordsWithSpace, diffChars } from "diff";
 
 function toSlug(s) {
   return (s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
@@ -32,7 +33,58 @@ function countLinks(html) {
 }
 
 const emptyLC = { title: "", slug: "", h1: "", excerpt: "", content_html: "", meta_title: "", meta_description: "", og_title: "", og_description: "", cover_alt: "", category: "", tags: [] };
-const initial = { de: { ...emptyLC }, en: { ...emptyLC }, cover_image: "", og_image: "", author: "Anna Modeling", status: "draft", index_flag: true, follow_flag: true, published_at: "", featured: false, faqs: [] };
+const initial = { de: { ...emptyLC }, en: { ...emptyLC }, cover_image: "", og_image: "", author: "Anna Modeling", status: "draft", index_flag: true, follow_flag: true, published_at: "", scheduled_at: "", unpublish_at: "", featured: false, faqs: [] };
+
+// Convert an ISO string to the value expected by <input type="datetime-local"> (yyyy-MM-ddThh:mm in local time).
+function isoToLocalInput(iso) {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
+function localInputToIso(v) {
+  if (!v) return "";
+  const d = new Date(v);
+  return Number.isNaN(d.getTime()) ? "" : d.toISOString();
+}
+
+// Strip HTML tags to a readable plain-text string for content diffs.
+function htmlToText(html) {
+  if (!html) return "";
+  const doc = new DOMParser().parseFromString(html, "text/html");
+  // Preserve paragraph breaks
+  doc.querySelectorAll("p,h1,h2,h3,h4,h5,h6,li,blockquote,br").forEach((el) => {
+    el.appendChild(doc.createTextNode("\n"));
+  });
+  return (doc.body.textContent || "").replace(/\n{3,}/g, "\n\n").trim();
+}
+
+const DIFF_FIELDS = [
+  { key: "status", label: "Status", get: (a) => a?.status || "" },
+  { key: "de.title", label: "DE · Title", get: (a) => (a?.de || {}).title || "" },
+  { key: "de.slug", label: "DE · Slug", get: (a) => (a?.de || {}).slug || "" },
+  { key: "de.excerpt", label: "DE · Excerpt", get: (a) => (a?.de || {}).excerpt || "" },
+  { key: "de.meta_title", label: "DE · Meta Title", get: (a) => (a?.de || {}).meta_title || "" },
+  { key: "de.meta_description", label: "DE · Meta Description", get: (a) => (a?.de || {}).meta_description || "" },
+  { key: "de.content_html", label: "DE · Content", get: (a) => htmlToText((a?.de || {}).content_html), long: true },
+  { key: "en.title", label: "EN · Title", get: (a) => (a?.en || {}).title || "" },
+  { key: "en.slug", label: "EN · Slug", get: (a) => (a?.en || {}).slug || "" },
+  { key: "en.excerpt", label: "EN · Excerpt", get: (a) => (a?.en || {}).excerpt || "" },
+  { key: "en.meta_title", label: "EN · Meta Title", get: (a) => (a?.en || {}).meta_title || "" },
+  { key: "en.meta_description", label: "EN · Meta Description", get: (a) => (a?.en || {}).meta_description || "" },
+  { key: "en.content_html", label: "EN · Content", get: (a) => htmlToText((a?.en || {}).content_html), long: true },
+];
+
+function computeArticleDiffs(older, newer) {
+  return DIFF_FIELDS.map((f) => {
+    const a = f.get(older);
+    const b = f.get(newer);
+    if (a === b) return null;
+    const parts = f.long ? diffWordsWithSpace(a, b) : diffChars(a, b);
+    return { field: f.label, key: f.key, parts, unchanged: false };
+  }).filter(Boolean);
+}
 
 export default function AdminArticleEditor() {
   const { id } = useParams();
@@ -49,6 +101,8 @@ export default function AdminArticleEditor() {
   const [revisions, setRevisions] = useState([]);
   const [revisionsLoading, setRevisionsLoading] = useState(false);
   const [restoringId, setRestoringId] = useState(null);
+  const [compareSel, setCompareSel] = useState([]); // array of at most 2 revision ids
+  const [diffModal, setDiffModal] = useState(null); // { a: revisionA, b: revisionB, diffs: [...] }
   const fileRef = useRef(null);
 
   useEffect(() => {
@@ -145,6 +199,15 @@ export default function AdminArticleEditor() {
     setSaving(true);
     const payload = { ...form };
     if (statusOverride) payload.status = statusOverride;
+    if (payload.status === "scheduled" && !payload.scheduled_at) {
+      setSaving(false);
+      toast.error("Set an Auto-publish date/time before scheduling.");
+      return;
+    }
+    if (payload.status === "scheduled" && new Date(payload.scheduled_at).getTime() <= Date.now()) {
+      // Warn but do not block — the scheduler will just publish it on the next tick.
+      toast.info("Scheduled time is in the past — the next scheduler tick will publish it.");
+    }
     try {
       if (isNew) {
         const r = await apiClient.post("/admin/blog/articles", payload);
@@ -191,6 +254,28 @@ export default function AdminArticleEditor() {
     } finally { setRestoringId(null); }
   };
 
+  const toggleCompare = (rid) => {
+    setCompareSel((prev) => {
+      if (prev.includes(rid)) return prev.filter((x) => x !== rid);
+      if (prev.length === 2) return [prev[1], rid]; // FIFO: drop oldest, add newest
+      return [...prev, rid];
+    });
+  };
+
+  const openDiff = async () => {
+    if (compareSel.length !== 2) return;
+    try {
+      const [ra, rb] = await Promise.all(
+        compareSel.map((rid) => apiClient.get(`/admin/blog/articles/${id}/revisions/${rid}`).then((r) => r.data)),
+      );
+      // Chronological order: older on the left
+      const [older, newer] = new Date(ra.created_at) < new Date(rb.created_at) ? [ra, rb] : [rb, ra];
+      setDiffModal({ older, newer, diffs: computeArticleDiffs(older.snapshot, newer.snapshot) });
+    } catch {
+      toast.error("Failed to load revisions to compare");
+    }
+  };
+
   const openPreview = async () => {
     try {
       if (isNew) { toast.error("Save the article first, then generate a preview."); return; }
@@ -230,6 +315,15 @@ export default function AdminArticleEditor() {
               <History size={13} /> History
             </button>
             <button disabled={saving} onClick={() => save("draft")} className="inline-flex items-center gap-2 px-3 py-2 border border-coal-900/15 bg-ivory text-coal-800 hover:border-brand-red text-xs uppercase tracking-[0.22em] disabled:opacity-50"><Save size={13} /> Draft</button>
+            <button
+              disabled={saving}
+              onClick={() => save("scheduled")}
+              data-testid="schedule-btn"
+              title="Publish automatically at Auto-publish date/time"
+              className="inline-flex items-center gap-2 px-3 py-2 border border-coal-900/15 bg-ivory text-coal-800 hover:border-brand-red text-xs uppercase tracking-[0.22em] disabled:opacity-50"
+            >
+              <Clock size={13} /> Schedule
+            </button>
             <button disabled={saving} onClick={() => save("published")} data-testid="publish-btn" className="inline-flex items-center gap-2 px-4 py-2 bg-brand-red hover:bg-brand-redBright text-white text-xs uppercase tracking-[0.22em] font-semibold disabled:opacity-50">
               {form.status === "published" && !isNew ? "Update Live" : "Publish"}
             </button>
@@ -306,14 +400,32 @@ export default function AdminArticleEditor() {
             <div className="bg-ivory border border-coal-900/10 p-5">
               <h3 className="font-serif text-lg mb-4">Publishing</h3>
               <Field label="Status">
-                <select value={form.status} onChange={(e) => setTop("status", e.target.value)} className={inputCls}>
+                <select value={form.status} onChange={(e) => setTop("status", e.target.value)} className={inputCls} data-testid="status-select">
                   <option value="draft">Draft</option><option value="published">Published</option>
                   <option value="scheduled">Scheduled</option><option value="archived">Archived</option>
                 </select>
               </Field>
-              <Field label="Publish date">
-                <input type="datetime-local" value={form.published_at ? new Date(form.published_at).toISOString().slice(0, 16) : ""}
-                  onChange={(e) => setTop("published_at", e.target.value ? new Date(e.target.value).toISOString() : "")} className={inputCls} />
+              <Field label="Publish date (past = already live, future = scheduled)">
+                <input type="datetime-local" value={isoToLocalInput(form.published_at)}
+                  onChange={(e) => setTop("published_at", localInputToIso(e.target.value))} className={inputCls} data-testid="published-at" />
+              </Field>
+              <Field label={<span>Auto-publish at <span className="text-coal-500 normal-case tracking-normal">(required when status = Scheduled)</span></span>}>
+                <input
+                  type="datetime-local"
+                  value={isoToLocalInput(form.scheduled_at)}
+                  onChange={(e) => setTop("scheduled_at", localInputToIso(e.target.value))}
+                  className={inputCls}
+                  data-testid="scheduled-at"
+                />
+              </Field>
+              <Field label={<span>Auto-unpublish at <span className="text-coal-500 normal-case tracking-normal">(optional — article becomes archived at this time)</span></span>}>
+                <input
+                  type="datetime-local"
+                  value={isoToLocalInput(form.unpublish_at)}
+                  onChange={(e) => setTop("unpublish_at", localInputToIso(e.target.value))}
+                  className={inputCls}
+                  data-testid="unpublish-at"
+                />
               </Field>
               <Field label="Author">
                 <input value={form.author || ""} onChange={(e) => setTop("author", e.target.value)} className={inputCls} />
@@ -404,71 +516,178 @@ export default function AdminArticleEditor() {
                   No revisions yet. The next time you save this article, a snapshot will appear here.
                 </p>
               ) : (
-                <ul className="space-y-3">
-                  {revisions.map((r, idx) => {
-                    const s = r.summary || {};
-                    const ts = r.created_at ? new Date(r.created_at) : null;
-                    const isCurrent = idx === 0;
-                    return (
-                      <li
-                        key={r.id}
-                        data-testid={`revision-item-${r.id}`}
-                        className="border border-coal-900/10 bg-cream-50 p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3 mb-2">
-                          <div>
-                            <div className="text-[10px] uppercase tracking-[0.28em] text-brand-red mb-1">
-                              {r.kind === "create"
-                                ? "Created"
-                                : r.kind === "pre-restore"
-                                ? "Auto-saved before restore"
-                                : "Edited"}
-                              {isCurrent && (
-                                <span className="ml-2 text-emerald-700 tracking-[0.22em]">· latest</span>
-                              )}
-                            </div>
-                            <div className="text-sm text-coal-900">
-                              {ts ? ts.toLocaleString() : ""}
-                            </div>
-                            <div className="text-xs text-coal-600 mt-0.5">
-                              by {r.author_name || r.author_email || "admin"}
-                            </div>
+                <>
+                  <div
+                    data-testid="compare-bar"
+                    className="mb-4 p-3 border border-coal-900/10 bg-cream-50 flex items-center gap-3 text-xs"
+                  >
+                    <GitCompare size={14} className="text-coal-700 shrink-0" />
+                    <span className="text-coal-700 flex-1">
+                      {compareSel.length === 0
+                        ? "Tick two revisions to compare."
+                        : compareSel.length === 1
+                        ? "Tick one more revision."
+                        : "Two revisions selected."}
+                    </span>
+                    <button
+                      data-testid="compare-open-btn"
+                      disabled={compareSel.length !== 2}
+                      onClick={openDiff}
+                      className="px-3 py-1.5 bg-coal-900 hover:bg-brand-red text-white uppercase tracking-[0.24em] text-[10px] disabled:opacity-40"
+                    >
+                      Compare
+                    </button>
+                  </div>
+                  <ul className="space-y-3">
+                    {revisions.map((r, idx) => {
+                      const s = r.summary || {};
+                      const ts = r.created_at ? new Date(r.created_at) : null;
+                      const isCurrent = idx === 0;
+                      const checked = compareSel.includes(r.id);
+                      return (
+                        <li
+                          key={r.id}
+                          data-testid={`revision-item-${r.id}`}
+                          className={`border p-4 transition-colors ${checked ? "border-brand-red bg-cream-50" : "border-coal-900/10 bg-cream-50"}`}
+                        >
+                          <div className="flex items-start justify-between gap-3 mb-2">
+                            <label className="flex items-start gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={checked}
+                                onChange={() => toggleCompare(r.id)}
+                                data-testid={`compare-check-${r.id}`}
+                                className="mt-1 accent-brand-red"
+                              />
+                              <div>
+                                <div className="text-[10px] uppercase tracking-[0.28em] text-brand-red mb-1">
+                                  {r.kind === "create"
+                                    ? "Created"
+                                    : r.kind === "pre-restore"
+                                    ? "Auto-saved before restore"
+                                    : r.kind === "schedule-publish"
+                                    ? "Auto-published by scheduler"
+                                    : r.kind === "schedule-unpublish"
+                                    ? "Auto-archived by scheduler"
+                                    : "Edited"}
+                                  {isCurrent && (
+                                    <span className="ml-2 text-emerald-700 tracking-[0.22em]">· latest</span>
+                                  )}
+                                </div>
+                                <div className="text-sm text-coal-900">
+                                  {ts ? ts.toLocaleString() : ""}
+                                </div>
+                                <div className="text-xs text-coal-600 mt-0.5">
+                                  by {r.author_name || r.author_email || "admin"}
+                                </div>
+                              </div>
+                            </label>
+                            <button
+                              data-testid={`restore-btn-${r.id}`}
+                              onClick={() => restoreRevision(r.id)}
+                              disabled={restoringId === r.id}
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-coal-900 hover:bg-brand-red text-white text-[10px] uppercase tracking-[0.24em] disabled:opacity-50"
+                            >
+                              <RotateCcw size={11} /> {restoringId === r.id ? "Restoring…" : "Restore"}
+                            </button>
                           </div>
-                          <button
-                            data-testid={`restore-btn-${r.id}`}
-                            onClick={() => restoreRevision(r.id)}
-                            disabled={restoringId === r.id}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-coal-900 hover:bg-brand-red text-white text-[10px] uppercase tracking-[0.24em] disabled:opacity-50"
-                          >
-                            <RotateCcw size={11} /> {restoringId === r.id ? "Restoring…" : "Restore"}
-                          </button>
-                        </div>
-                        <div className="text-xs text-coal-700 space-y-0.5 mt-2 pt-2 border-t border-coal-900/10">
-                          <div>
-                            <span className="text-coal-500">Status:</span> {s.status || "—"}
+                          <div className="text-xs text-coal-700 space-y-0.5 mt-2 pt-2 border-t border-coal-900/10">
+                            <div>
+                              <span className="text-coal-500">Status:</span> {s.status || "—"}
+                            </div>
+                            {s.de_title && (
+                              <div>
+                                <span className="text-coal-500">DE:</span> {s.de_title}
+                                <span className="text-coal-500"> · </span>
+                                {s.word_count_de || 0} words
+                              </div>
+                            )}
+                            {s.en_title && (
+                              <div>
+                                <span className="text-coal-500">EN:</span> {s.en_title}
+                                <span className="text-coal-500"> · </span>
+                                {s.word_count_en || 0} words
+                              </div>
+                            )}
                           </div>
-                          {s.de_title && (
-                            <div>
-                              <span className="text-coal-500">DE:</span> {s.de_title}
-                              <span className="text-coal-500"> · </span>
-                              {s.word_count_de || 0} words
-                            </div>
-                          )}
-                          {s.en_title && (
-                            <div>
-                              <span className="text-coal-500">EN:</span> {s.en_title}
-                              <span className="text-coal-500"> · </span>
-                              {s.word_count_en || 0} words
-                            </div>
-                          )}
-                        </div>
-                      </li>
-                    );
-                  })}
-                </ul>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </>
               )}
             </div>
           </aside>
+        </div>
+      )}
+
+      {diffModal && (
+        <div
+          data-testid="diff-modal-overlay"
+          className="fixed inset-0 bg-black/60 z-[60] flex items-center justify-center p-4"
+          onClick={() => setDiffModal(null)}
+        >
+          <div
+            data-testid="diff-modal"
+            className="bg-ivory w-full max-w-5xl max-h-[90vh] flex flex-col shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-coal-900/10 flex items-center justify-between gap-4">
+              <div>
+                <div className="text-[10px] uppercase tracking-[0.28em] text-coal-600">Compare Revisions</div>
+                <h3 className="font-serif text-2xl">What changed</h3>
+                <div className="mt-1 text-xs text-coal-600">
+                  <span className="inline-flex items-center gap-1">
+                    <span className="inline-block w-2 h-2 bg-rose-200 border border-rose-300"></span> removed
+                  </span>
+                  <span className="mx-3 inline-flex items-center gap-1">
+                    <span className="inline-block w-2 h-2 bg-emerald-200 border border-emerald-300"></span> added
+                  </span>
+                  <span className="text-coal-500">
+                    Older: {new Date(diffModal.older.created_at).toLocaleString()} · Newer: {new Date(diffModal.newer.created_at).toLocaleString()}
+                  </span>
+                </div>
+              </div>
+              <button
+                data-testid="diff-close-btn"
+                onClick={() => setDiffModal(null)}
+                className="w-8 h-8 flex items-center justify-center hover:bg-coal-900/5"
+              >
+                <X size={16} />
+              </button>
+            </div>
+            <div className="overflow-y-auto px-6 py-5">
+              {diffModal.diffs.length === 0 ? (
+                <p className="text-sm text-coal-600">No differences in the tracked fields.</p>
+              ) : (
+                <div className="space-y-6">
+                  {diffModal.diffs.map((d) => (
+                    <div key={d.key} data-testid={`diff-field-${d.key}`}>
+                      <div className="text-[10px] uppercase tracking-[0.28em] text-coal-600 mb-2">
+                        {d.field}
+                      </div>
+                      <pre className="text-sm text-coal-900 whitespace-pre-wrap break-words font-sans leading-relaxed border border-coal-900/10 bg-cream-50 p-3">
+                        {d.parts.map((p, i) => (
+                          <span
+                            key={i}
+                            className={
+                              p.added
+                                ? "bg-emerald-100 text-emerald-900"
+                                : p.removed
+                                ? "bg-rose-100 text-rose-900 line-through"
+                                : ""
+                            }
+                          >
+                            {p.value}
+                          </span>
+                        ))}
+                      </pre>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 
