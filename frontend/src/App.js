@@ -22,8 +22,10 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Landing />} />
-              <Route path="/blog" element={<BlogList />} />
-              <Route path="/blog/:slug" element={<BlogArticle />} />
+              <Route path="/blog" element={<BlogList lang="de" />} />
+              <Route path="/blog/:slug" element={<BlogArticle lang="de" />} />
+              <Route path="/en/blog" element={<BlogList lang="en" />} />
+              <Route path="/en/blog/:slug" element={<BlogArticle lang="en" />} />
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route
                 path="/admin"

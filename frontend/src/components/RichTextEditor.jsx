@@ -7,7 +7,6 @@ import Placeholder from "@tiptap/extension-placeholder";
 import {
   Bold,
   Italic,
-  Heading1,
   Heading2,
   Heading3,
   List,
@@ -22,7 +21,7 @@ import {
 export default function RichTextEditor({ value, onChange, placeholder = "Start writing..." }) {
   const editor = useEditor({
     extensions: [
-      StarterKit.configure({ heading: { levels: [1, 2, 3] } }),
+      StarterKit.configure({ heading: { levels: [2, 3] } }),
       Link.configure({ openOnClick: false, HTMLAttributes: { class: "text-brand-red underline" } }),
       Image.configure({ HTMLAttributes: { class: "rounded my-4" } }),
       Placeholder.configure({ placeholder }),
@@ -72,9 +71,6 @@ export default function RichTextEditor({ value, onChange, placeholder = "Start w
           <Italic size={15} />
         </ToolbarButton>
         <span className="w-px bg-coal-900/10 mx-1" />
-        <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 1 }).run()} active={editor.isActive("heading", { level: 1 })} title="H1">
-          <Heading1 size={15} />
-        </ToolbarButton>
         <ToolbarButton onClick={() => editor.chain().focus().toggleHeading({ level: 2 }).run()} active={editor.isActive("heading", { level: 2 })} title="H2">
           <Heading2 size={15} />
         </ToolbarButton>
