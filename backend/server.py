@@ -345,19 +345,32 @@ async def admin_update_article(article_id: str, payload: ArticleModel, admin: di
 
     await db.articles.update_one({"id": article_id}, {"$set": updates})
 
-    # Create 301 redirects for changed slugs on previously published articles
+    # Create 301 redirects for changed slugs on previously published articles.
+    # Guardrails: skip if new slug is empty; if a redirect for the new slug already
+    # exists (would form a chain/loop), remove it to keep chains at length 1.
     if existing.get("status") == "published":
         if old_de and new_de and old_de != new_de:
+            await db.redirects.delete_many({"from_slug": new_de, "language": "de"})
             await db.redirects.update_one(
                 {"from_slug": old_de, "language": "de"},
                 {"$set": {"from_slug": old_de, "to_slug": new_de, "language": "de", "article_id": article_id, "created_at": updates["updated_at"]}},
                 upsert=True,
             )
+            # Follow-through: any existing redirect that pointed to old_de must now point to new_de
+            await db.redirects.update_many(
+                {"to_slug": old_de, "language": "de"},
+                {"$set": {"to_slug": new_de}},
+            )
         if old_en and new_en and old_en != new_en:
+            await db.redirects.delete_many({"from_slug": new_en, "language": "en"})
             await db.redirects.update_one(
                 {"from_slug": old_en, "language": "en"},
                 {"$set": {"from_slug": old_en, "to_slug": new_en, "language": "en", "article_id": article_id, "created_at": updates["updated_at"]}},
                 upsert=True,
+            )
+            await db.redirects.update_many(
+                {"to_slug": old_en, "language": "en"},
+                {"$set": {"to_slug": new_en}},
             )
     return {"ok": True}
 
@@ -393,25 +406,61 @@ async def admin_duplicate_article(article_id: str, admin: dict = Depends(get_cur
     return {"ok": True, "id": original["id"]}
 
 
-@api.get("/admin/blog/preview-token")
-async def admin_preview_token(admin: dict = Depends(get_current_admin)):
-    """Return a signed preview token for draft previews."""
-    payload = {"purpose": "preview", "sub": admin["id"], "exp": datetime.now(timezone.utc) + timedelta(hours=2)}
+@api.post("/admin/blog/preview-token/{article_id}")
+async def admin_preview_token(article_id: str, admin: dict = Depends(get_current_admin)):
+    """Return a signed preview token bound to a specific article + random jti."""
+    art = await db.articles.find_one({"id": article_id})
+    if not art:
+        raise HTTPException(status_code=404, detail="Article not found")
+    jti = str(uuid.uuid4())
+    payload = {
+        "purpose": "preview",
+        "aid": article_id,
+        "jti": jti,
+        "sub": admin["id"],
+        "iat": datetime.now(timezone.utc),
+        "exp": datetime.now(timezone.utc) + timedelta(hours=2),
+    }
     return {"token": jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)}
+
+
+@api.post("/admin/blog/preview-token/{article_id}/revoke")
+async def admin_revoke_preview_tokens(article_id: str, admin: dict = Depends(get_current_admin)):
+    """Revoke all outstanding preview tokens for the article by bumping its revocation epoch."""
+    await db.articles.update_one(
+        {"id": article_id},
+        {"$set": {"preview_epoch": datetime.now(timezone.utc).isoformat()}},
+    )
+    return {"ok": True}
 
 
 @api.get("/blog/preview")
 async def blog_preview(id: str, token: str, lang: str = "de"):
-    """Draft preview endpoint. Requires token."""
+    """Draft preview endpoint. `id` may be the article id or the current slug."""
     try:
         p = jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
         if p.get("purpose") != "preview":
             raise HTTPException(status_code=401, detail="Invalid token")
     except jwt.PyJWTError:
         raise HTTPException(status_code=401, detail="Invalid or expired preview token")
-    doc = await db.articles.find_one({"id": id})
+
+    article_id = p.get("aid")
+    doc = await db.articles.find_one({"id": article_id})
     if not doc:
         raise HTTPException(status_code=404, detail="Article not found")
+    # id in query must match either the article_id or its current slug for the requested language
+    if id != article_id and id != (doc.get(lang, {}) or {}).get("slug"):
+        raise HTTPException(status_code=401, detail="Token is not valid for this URL")
+
+    epoch = doc.get("preview_epoch")
+    if epoch:
+        try:
+            epoch_dt = datetime.fromisoformat(epoch.replace("Z", "+00:00"))
+            issued = p.get("iat")
+            if issued and datetime.fromtimestamp(issued, tz=timezone.utc) < epoch_dt:
+                raise HTTPException(status_code=401, detail="Token revoked")
+        except (ValueError, TypeError):
+            pass
     return _strip_article(doc, keep_content=True)
 
 
@@ -422,6 +471,12 @@ async def blog_preview(id: str, token: str, lang: str = "de"):
 async def check_redirect(slug: str, lang: str = "de"):
     r = await db.redirects.find_one({"from_slug": slug, "language": lang}, {"_id": 0})
     if not r:
+        return {"redirect": None}
+    # Do not redirect if target article is missing or not published
+    art = await db.articles.find_one({"id": r.get("article_id"), "status": "published"})
+    if not art:
+        return {"redirect": None}
+    if (art.get(lang, {}) or {}).get("slug") != r["to_slug"]:
         return {"redirect": None}
     return {"redirect": r["to_slug"]}
 
@@ -657,7 +712,7 @@ async def robots():
     site_url = ((settings_doc or {}).get("site_url") or "https://anna-modeling.com").rstrip("/")
     body = (
         f"User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /blog/preview\n\n"
-        f"Sitemap: {site_url}/api/sitemap.xml\n"
+        f"Sitemap: {site_url}/sitemap.xml\n"
     )
     return Response(content=body, media_type="text/plain")
 

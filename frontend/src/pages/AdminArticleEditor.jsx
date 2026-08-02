@@ -158,7 +158,8 @@ export default function AdminArticleEditor() {
 
   const openPreview = async () => {
     try {
-      const r = await apiClient.get("/admin/blog/preview-token");
+      if (isNew) { toast.error("Save the article first, then generate a preview."); return; }
+      const r = await apiClient.post(`/admin/blog/preview-token/${id}`);
       const url = `/${activeLang === "de" ? "" : "en/"}blog/${form[activeLang].slug || "preview"}?preview=${r.data.token}`;
       window.open(url, "_blank");
     } catch { toast.error("Could not generate preview"); }
