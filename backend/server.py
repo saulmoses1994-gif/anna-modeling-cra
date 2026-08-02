@@ -853,15 +853,28 @@ def _render_ssr_article(article, lang, site_url, is_preview=False):
     faqs_html = ""
     if visible_faqs:
         faq_title = "Häufige Fragen" if lang == "de" else "Frequently Asked Questions"
-        items = "".join([
-            f'<details style="border-bottom:1px solid rgba(26,20,16,0.1);padding-bottom:1rem;margin-bottom:1rem"><summary style="cursor:pointer;font-family:\'Cormorant Garamond\',serif;font-size:1.25rem;color:#1A1410;padding:0.5rem 0">{_esc(f[f"q_{lang}"])}</summary><p style="color:#4A3F36;padding-top:0.5rem">{_esc(f[f"a_{lang}"])}</p></details>'
-            for f in visible_faqs
-        ])
-        faqs_html = f'<section style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(26,20,16,0.1)"><h2 style="font-family:\'Cormorant Garamond\',serif;font-size:1.875rem;color:#1A1410;margin-bottom:1.5rem">{faq_title}</h2>{items}</section>'
+        item_parts = []
+        for f in visible_faqs:
+            q = _esc(f[f"q_{lang}"])
+            a = _esc(f[f"a_{lang}"])
+            item_parts.append(
+                '<details class="faq-item"><summary class="faq-q">' + q + '</summary>'
+                '<p class="faq-a">' + a + '</p></details>'
+            )
+        items = "".join(item_parts)
+        faqs_html = (
+            '<section class="faq"><h2 class="faq-title">' + faq_title + '</h2>' + items + '</section>'
+        )
 
     cover_html = ""
     if cover:
-        cover_html = f'<figure style="margin-bottom:2rem"><img src="{_esc(cover)}" alt="{_esc(cover_alt)}" width="1200" height="750" style="width:100%;height:auto"/>{("<figcaption style=\"font-size:0.75rem;color:#7A6E60;margin-top:0.5rem;font-style:italic\">" + _esc(cover_alt) + "</figcaption>") if cover_alt else ""}</figure>'
+        caption = ""
+        if cover_alt:
+            caption = '<figcaption class="cover-cap">' + _esc(cover_alt) + '</figcaption>'
+        cover_html = (
+            '<figure class="cover"><img src="' + _esc(cover) + '" alt="' + _esc(cover_alt)
+            + '" width="1200" height="750" loading="eager" decoding="async"/>' + caption + '</figure>'
+        )
 
     switcher = ""
     if olc.get("slug"):
