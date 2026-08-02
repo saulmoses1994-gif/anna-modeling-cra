@@ -768,6 +768,311 @@ async def shutdown():
 
 app.include_router(api)
 
+
+# ======================================================================
+# SSR Blog Renderer (Option A per Emergent Support)
+# Real server-rendered HTML for /blog, /en/blog, /blog/{slug}, /en/blog/{slug}.
+# Returns HTTP 301 for redirected slugs, HTTP 404 for unknown/draft/archived.
+# ======================================================================
+from fastapi.responses import HTMLResponse, RedirectResponse, PlainTextResponse
+import html as _html
+import json as _json
+
+
+def _esc(s):
+    return _html.escape(s or "", quote=True)
+
+
+def _site_url_from_request(request):
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme)
+    host = request.headers.get("x-forwarded-host") or request.headers.get("host") or "anna-modeling.com"
+    return f"{proto}://{host}"
+
+
+def _render_ssr_article(article, lang, site_url, is_preview=False):
+    lc = article.get(lang) or {}
+    other = "en" if lang == "de" else "de"
+    olc = article.get(other) or {}
+    path = f"/blog/{lc.get('slug', '')}" if lang == "de" else f"/en/blog/{lc.get('slug', '')}"
+    canonical = f"{site_url}{path}"
+    de_url = f"{site_url}/blog/{article['de']['slug']}" if article.get('de', {}).get('slug') else None
+    en_url = f"{site_url}/en/blog/{article['en']['slug']}" if article.get('en', {}).get('slug') else None
+    meta_title = lc.get("meta_title") or lc.get("title") or ""
+    meta_desc = lc.get("meta_description") or lc.get("excerpt") or ""
+    og_title = lc.get("og_title") or meta_title
+    og_desc = lc.get("og_description") or meta_desc
+    h1 = lc.get("h1") or lc.get("title") or ""
+    cover = article.get("cover_image") or ""
+    cover_alt = lc.get("cover_alt") or lc.get("title") or ""
+    author = article.get("author") or "Anna Modeling"
+    pub_at = article.get("published_at") or ""
+    mod_at = article.get("updated_at") or pub_at
+    noindex = is_preview or not article.get("index_flag", True)
+    robots = "noindex, nofollow" if noindex else "index, follow"
+
+    visible_faqs = [f for f in (article.get("faqs") or []) if (f.get(f"q_{lang}") and f.get(f"a_{lang}"))]
+
+    breadcrumb_label = "Journal" if lang == "de" else "Journal"
+    blog_root = "/blog" if lang == "de" else "/en/blog"
+
+    json_ld_article = {
+        "@context": "https://schema.org",
+        "@type": "BlogPosting",
+        "headline": h1,
+        "description": meta_desc,
+        "image": [cover] if cover else None,
+        "datePublished": pub_at,
+        "dateModified": mod_at,
+        "author": {"@type": "Person", "name": author},
+        "publisher": {"@type": "Organization", "name": "Anna Modeling", "logo": {"@type": "ImageObject", "url": f"{site_url}/logo.png"}},
+        "mainEntityOfPage": {"@type": "WebPage", "@id": canonical},
+        "inLanguage": lang,
+        "articleSection": lc.get("category") or None,
+        "keywords": ", ".join(lc.get("tags", [])) or None,
+    }
+    json_ld_bc = {
+        "@context": "https://schema.org",
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Anna Modeling", "item": site_url},
+            {"@type": "ListItem", "position": 2, "name": breadcrumb_label, "item": f"{site_url}{blog_root}"},
+            {"@type": "ListItem", "position": 3, "name": lc.get("title", ""), "item": canonical},
+        ],
+    }
+    scripts = [json_ld_article, json_ld_bc]
+    if visible_faqs:
+        scripts.append({
+            "@context": "https://schema.org",
+            "@type": "FAQPage",
+            "mainEntity": [
+                {"@type": "Question", "name": f[f"q_{lang}"], "acceptedAnswer": {"@type": "Answer", "text": f[f"a_{lang}"]}}
+                for f in visible_faqs
+            ],
+        })
+
+    faqs_html = ""
+    if visible_faqs:
+        faq_title = "Häufige Fragen" if lang == "de" else "Frequently Asked Questions"
+        items = "".join([
+            f'<details style="border-bottom:1px solid rgba(26,20,16,0.1);padding-bottom:1rem;margin-bottom:1rem"><summary style="cursor:pointer;font-family:\'Cormorant Garamond\',serif;font-size:1.25rem;color:#1A1410;padding:0.5rem 0">{_esc(f[f"q_{lang}"])}</summary><p style="color:#4A3F36;padding-top:0.5rem">{_esc(f[f"a_{lang}"])}</p></details>'
+            for f in visible_faqs
+        ])
+        faqs_html = f'<section style="margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(26,20,16,0.1)"><h2 style="font-family:\'Cormorant Garamond\',serif;font-size:1.875rem;color:#1A1410;margin-bottom:1.5rem">{faq_title}</h2>{items}</section>'
+
+    cover_html = ""
+    if cover:
+        cover_html = f'<figure style="margin-bottom:2rem"><img src="{_esc(cover)}" alt="{_esc(cover_alt)}" width="1200" height="750" style="width:100%;height:auto"/>{("<figcaption style=\"font-size:0.75rem;color:#7A6E60;margin-top:0.5rem;font-style:italic\">" + _esc(cover_alt) + "</figcaption>") if cover_alt else ""}</figure>'
+
+    switcher = ""
+    if olc.get("slug"):
+        oth_url = f"{site_url}/en/blog/{olc['slug']}" if other == "en" else f"{site_url}/blog/{olc['slug']}"
+        lbl = "Read in English →" if other == "en" else "Auf Deutsch lesen →"
+        switcher = f'<p style="margin-bottom:1.5rem"><a href="{_esc(oth_url)}" style="color:#B30016">{lbl}</a></p>'
+
+    ld_scripts = "\n".join([f'<script type="application/ld+json">{_json.dumps(s, ensure_ascii=False)}</script>' for s in scripts if s])
+
+    preview_banner = ""
+    if is_preview:
+        preview_banner = '<div style="background:#F59E0B;color:#000;text-align:center;padding:0.5rem;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.28em;font-weight:600">Draft Preview · noindex</div>'
+
+    body = f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>{_esc(meta_title)}</title>
+<meta name="description" content="{_esc(meta_desc)}">
+<meta name="robots" content="{robots}">
+<link rel="canonical" href="{_esc(canonical)}">
+{'<link rel="alternate" hreflang="de" href="' + _esc(de_url) + '">' if de_url else ''}
+{'<link rel="alternate" hreflang="en" href="' + _esc(en_url) + '">' if en_url else ''}
+<link rel="alternate" hreflang="x-default" href="{_esc(de_url or en_url or site_url)}">
+<meta property="og:type" content="article">
+<meta property="og:title" content="{_esc(og_title)}">
+<meta property="og:description" content="{_esc(og_desc)}">
+<meta property="og:url" content="{_esc(canonical)}">
+<meta property="og:locale" content="{'de_DE' if lang == 'de' else 'en_US'}">
+{'<meta property="og:image" content="' + _esc(article.get('og_image') or cover) + '">' if cover else ''}
+{'<meta property="og:image:alt" content="' + _esc(cover_alt) + '">' if cover_alt else ''}
+<meta property="article:published_time" content="{_esc(pub_at)}">
+<meta property="article:modified_time" content="{_esc(mod_at)}">
+<meta property="article:author" content="{_esc(author)}">
+{'<meta property="article:section" content="' + _esc(lc.get('category', '')) + '">' if lc.get('category') else ''}
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{_esc(og_title)}">
+<meta name="twitter:description" content="{_esc(og_desc)}">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+{ld_scripts}
+<style>
+body{{margin:0;background:#FAF6EE;color:#1A1410;font-family:'Manrope',sans-serif;-webkit-font-smoothing:antialiased}}
+a{{color:#B30016}}
+h1,h2,h3{{font-family:'Cormorant Garamond',serif;color:#1A1410;font-weight:300}}
+h1{{font-size:2.5rem;line-height:1.05}}h2{{font-size:1.875rem;margin-top:2.5rem}}h3{{font-size:1.5rem}}
+.wrap{{max-width:48rem;margin:0 auto;padding:6rem 1.5rem 4rem}}
+.crumbs{{font-size:0.75rem;text-transform:uppercase;letter-spacing:0.22em;color:#7A6E60;margin-bottom:2rem}}
+.crumbs a{{color:#7A6E60;text-decoration:none}}.crumbs a:hover{{color:#B30016}}
+.meta{{color:#7A6E60;font-size:0.875rem;padding-bottom:1.5rem;border-bottom:1px solid rgba(26,20,16,0.1);margin-bottom:2rem}}
+article p{{line-height:1.75;color:#1A1410;margin:1rem 0}}
+article ul,article ol{{padding-left:1.5rem;line-height:1.75}}
+article blockquote{{border-left:3px solid #B30016;padding-left:1rem;color:#4A3F36;font-style:italic}}
+.excerpt{{color:#4A3F36;font-size:1.125rem;line-height:1.6;margin-bottom:1.5rem}}
+.category{{font-size:0.625rem;text-transform:uppercase;letter-spacing:0.28em;color:#B30016;margin-bottom:1rem}}
+.back{{margin-top:3rem;padding-top:2rem;border-top:1px solid rgba(26,20,16,0.1)}}
+.back a{{color:#B30016;text-transform:uppercase;letter-spacing:0.28em;font-size:0.75rem;text-decoration:none}}
+nav.top{{padding:1rem 1.5rem;background:rgba(250,246,238,0.9);position:sticky;top:0;backdrop-filter:blur(8px);border-bottom:1px solid rgba(26,20,16,0.08)}}
+nav.top .logo{{font-family:'Cormorant Garamond',serif;font-size:1.5rem}}
+nav.top .logo em{{color:#B30016;font-style:italic}}
+</style>
+</head>
+<body>
+{preview_banner}
+<nav class="top"><a href="/" style="text-decoration:none;color:#1A1410" class="logo">Anna <em>Modeling</em></a></nav>
+<div class="wrap">
+<nav class="crumbs" aria-label="Breadcrumb"><a href="/">Anna Modeling</a> / <a href="{blog_root}">{breadcrumb_label}</a> / <span style="color:#1A1410">{_esc(lc.get('title', ''))}</span></nav>
+{switcher}
+<article>
+{('<div class="category">' + _esc(lc.get('category', '')) + '</div>') if lc.get('category') else ''}
+<h1>{_esc(h1)}</h1>
+{('<p class="excerpt">' + _esc(lc.get('excerpt', '')) + '</p>') if lc.get('excerpt') else ''}
+<div class="meta">{_esc(author)} · {_esc(pub_at[:10])}</div>
+{cover_html}
+{lc.get('content_html', '')}
+{faqs_html}
+<div class="back"><a href="{blog_root}">← {'Zurück zum Journal' if lang == 'de' else 'Back to Journal'}</a></div>
+</article>
+</div>
+</body>
+</html>"""
+    return body
+
+
+def _render_ssr_list(articles, lang, site_url):
+    de_url = f"{site_url}/blog"
+    en_url = f"{site_url}/en/blog"
+    canonical = de_url if lang == "de" else en_url
+    title = ("Journal · Anna Modeling" if lang == "de" else "Journal · Anna Modeling")
+    desc = ("Einblicke, Ratschläge und Karrierewege." if lang == "de" else "Insights, advice and career stories.")
+
+    cards = []
+    for a in articles:
+        lc = a.get(lang) or {}
+        if not lc.get("slug"):
+            continue
+        url = f"/blog/{lc['slug']}" if lang == "de" else f"/en/blog/{lc['slug']}"
+        cards.append(f"""
+<article style="border:1px solid rgba(26,20,16,0.08);background:#FFFEFB">
+{('<img src="' + _esc(a.get("cover_image", "")) + '" alt="' + _esc(lc.get("cover_alt") or lc.get("title", "")) + '" width="800" height="500" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block" loading="lazy">') if a.get("cover_image") else ''}
+<div style="padding:1.5rem">
+{('<div style="font-size:0.625rem;text-transform:uppercase;letter-spacing:0.28em;color:#B30016;margin-bottom:0.75rem">' + _esc(lc.get("category", "")) + '</div>') if lc.get("category") else ''}
+<h2 style="font-family:\'Cormorant Garamond\',serif;font-size:1.5rem;color:#1A1410;margin:0 0 0.75rem"><a href="{url}" style="color:inherit;text-decoration:none">{_esc(lc.get("title", ""))}</a></h2>
+{('<p style="color:#4A3F36;font-size:0.875rem;line-height:1.6">' + _esc(lc.get("excerpt", "")) + '</p>') if lc.get("excerpt") else ''}
+<div style="margin-top:1rem"><a href="{url}" style="color:#B30016;text-transform:uppercase;letter-spacing:0.2em;font-size:0.75rem">Read →</a></div>
+</div>
+</article>""")
+
+    return f"""<!doctype html>
+<html lang="{lang}">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{_esc(title)}</title>
+<meta name="description" content="{_esc(desc)}">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="{_esc(canonical)}">
+<link rel="alternate" hreflang="de" href="{de_url}">
+<link rel="alternate" hreflang="en" href="{en_url}">
+<link rel="alternate" hreflang="x-default" href="{de_url}">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{_esc(title)}">
+<meta property="og:description" content="{_esc(desc)}">
+<meta property="og:url" content="{_esc(canonical)}">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600;700&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+body{{margin:0;background:#FAF6EE;color:#1A1410;font-family:'Manrope',sans-serif}}
+a{{color:#B30016}}h1{{font-family:'Cormorant Garamond',serif;font-weight:300;font-size:3rem;line-height:1.05}}
+.wrap{{max-width:80rem;margin:0 auto;padding:6rem 1.5rem 4rem}}
+.grid{{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:1.5rem;margin-top:3rem}}
+nav.top{{padding:1rem 1.5rem;background:rgba(250,246,238,0.9);position:sticky;top:0;border-bottom:1px solid rgba(26,20,16,0.08)}}
+nav.top .logo{{font-family:'Cormorant Garamond',serif;font-size:1.5rem}}
+nav.top .logo em{{color:#B30016;font-style:italic}}
+.overline{{font-size:0.7rem;text-transform:uppercase;letter-spacing:0.32em;color:#B30016;margin-bottom:1rem}}
+</style>
+</head>
+<body>
+<nav class="top"><a href="/" style="text-decoration:none;color:#1A1410" class="logo">Anna <em>Modeling</em></a></nav>
+<div class="wrap">
+<nav aria-label="Breadcrumb" style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.22em;color:#7A6E60;margin-bottom:2rem"><a href="/" style="color:#7A6E60;text-decoration:none">Anna Modeling</a> / <span style="color:#1A1410">Journal</span></nav>
+<div class="overline">Anna Modeling · Journal</div>
+<h1>{('Einblicke, Ratschläge & Karrierewege.' if lang == 'de' else 'Insights, advice & career stories.')}</h1>
+<p style="color:#4A3F36;font-size:1.125rem;margin-top:1.5rem;max-width:48rem">{_esc(desc)}</p>
+<div class="grid">
+{''.join(cards) if cards else '<p style="color:#7A6E60">' + ('Noch keine Artikel.' if lang == 'de' else 'No articles yet.') + '</p>'}
+</div>
+</div>
+</body>
+</html>"""
+
+
+async def _serve_article(request, slug: str, lang: str):
+    if slug in ("preview", ""):
+        return HTMLResponse(status_code=404, content="<h1>404</h1>")
+    # Preview mode
+    preview_token = request.query_params.get("preview")
+    site_url = _site_url_from_request(request)
+    if preview_token:
+        try:
+            p = jwt.decode(preview_token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
+            if p.get("purpose") != "preview":
+                raise HTTPException(status_code=401, detail="Invalid token")
+            aid = p.get("aid")
+            doc = await db.articles.find_one({"id": aid})
+            if not doc:
+                return HTMLResponse(status_code=404, content="<h1>404</h1>")
+            if slug != aid and slug != (doc.get(lang, {}) or {}).get("slug"):
+                return HTMLResponse(status_code=401, content="<h1>401 Token/URL mismatch</h1>")
+            return HTMLResponse(_render_ssr_article(doc, lang, site_url, is_preview=True))
+        except jwt.PyJWTError:
+            return HTMLResponse(status_code=401, content="<h1>401 Invalid preview token</h1>")
+
+    doc = await db.articles.find_one({f"{lang}.slug": slug, "status": "published"})
+    if doc:
+        return HTMLResponse(_render_ssr_article(doc, lang, site_url))
+
+    # Redirect lookup
+    r = await db.redirects.find_one({"from_slug": slug, "language": lang})
+    if r:
+        target_article = await db.articles.find_one({"id": r.get("article_id"), "status": "published"})
+        target_slug = (target_article or {}).get(lang, {}).get("slug") if target_article else None
+        if target_slug and target_slug != slug:
+            target_path = f"/blog/{target_slug}" if lang == "de" else f"/en/blog/{target_slug}"
+            return RedirectResponse(url=f"{site_url}{target_path}", status_code=301)
+
+    return HTMLResponse(status_code=404, content="<h1>404 Article not found</h1>")
+
+
+@app.get("/blog", response_class=HTMLResponse)
+async def ssr_blog_de(request: Request):
+    site = _site_url_from_request(request)
+    articles = await db.articles.find({"status": "published", "de.slug": {"$ne": ""}}).sort("published_at", -1).to_list(50)
+    return HTMLResponse(_render_ssr_list(articles, "de", site))
+
+
+@app.get("/en/blog", response_class=HTMLResponse)
+async def ssr_blog_en(request: Request):
+    site = _site_url_from_request(request)
+    articles = await db.articles.find({"status": "published", "en.slug": {"$ne": ""}}).sort("published_at", -1).to_list(50)
+    return HTMLResponse(_render_ssr_list(articles, "en", site))
+
+
+@app.get("/blog/{slug}", response_class=HTMLResponse)
+async def ssr_article_de(slug: str, request: Request):
+    return await _serve_article(request, slug, "de")
+
+
+@app.get("/en/blog/{slug}", response_class=HTMLResponse)
+async def ssr_article_en(slug: str, request: Request):
+    return await _serve_article(request, slug, "en")
+
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
