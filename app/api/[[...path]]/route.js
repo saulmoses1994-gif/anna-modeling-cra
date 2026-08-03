@@ -542,8 +542,11 @@ async function route(method, p, qp, req, db) {
     }
   }
 
-  // -------- QA seed helper (no auth; preview-only convenience) --------
+  // -------- QA seed helper (preview only; guarded by ALLOW_QA_SEED=true) --------
   if (p.length === 2 && p[0] === "_test" && p[1] === "seed" && method === "POST") {
+    if (process.env.ALLOW_QA_SEED !== "true") {
+      return jsonError(404, `No route for ${method} /api/${p.join("/")}`);
+    }
     const now = new Date().toISOString();
     await db.collection("articles").deleteMany({ author: "QA Seed" });
 
