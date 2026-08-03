@@ -260,6 +260,74 @@ backend:
             three JSON-LD blocks (BlogPosting, BreadcrumbList, FAQPage), H1,
             H2, <figure class="cover">, faq-item, table, callout callout-info.
           Raw curl output captured at /app/test_reports/nextjs_qa/curl_output.txt
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ RE-VERIFICATION COMPLETE - ALL 10 ACCEPTANCE CRITERIA + PREVIEW FLOW PASSED (11/11)
+          
+          External QA suite executed via curl against preview URL:
+          https://anna-full-stack.preview.emergentagent.com
+          
+          Test Results:
+          ✅ Test 1: GET /blog → HTTP 200 text/html; charset=utf-8 (4.6 KB)
+             - Fully server-rendered list with <h1>, cards, cover images with alt attributes
+          
+          ✅ Test 2: GET /en/blog → HTTP 200 text/html; charset=utf-8 (4.6 KB)
+             - English SSR list with <h1>, cards, cover images with alt attributes
+          
+          ✅ Test 3: GET /blog/der-weg-in-die-anna-modeling-welt → HTTP 200 text/html (9.6 KB)
+             - All 23 required tags present:
+               ✓ <title>, <meta name="description">, <link rel="canonical">
+               ✓ <link rel="alternate" hreflang="de|en|x-default">
+               ✓ <meta name="robots">, og:type, og:title, og:description, og:image, og:url
+               ✓ twitter:card, article:published_time, article:author
+               ✓ <h1>, <h2>, <figure class="cover">, alt="...", <details class="faq-item">
+               ✓ Three JSON-LD blocks: BlogPosting, BreadcrumbList, FAQPage
+          
+          ✅ Test 4: GET /en/blog/your-path-into-the-anna-modeling-world → HTTP 200 text/html (9.6 KB)
+             - All 23 required tags present (English version)
+          
+          ✅ Test 5: GET /blog/alter-pfad → HTTP 301
+             - Location: https://anna-full-stack.preview.emergentagent.com/blog/der-weg-in-die-anna-modeling-welt
+             - Absolute URL (starts with https://)
+             - No query strings
+             - Single hop redirect (1 hop to final 200)
+             - Does not point to itself
+          
+          ✅ Test 6: GET /blog/does-not-exist → HTTP 404 text/html
+          
+          ✅ Test 7: GET /blog/qa-draft-slug → HTTP 404 text/html
+             - Draft article not accessible without preview token
+          
+          ✅ Test 8: GET /blog/qa-draft-slug?preview=INVALID.TOKEN.HERE → HTTP 401 text/html
+             - Invalid preview token correctly rejected
+          
+          ✅ Test 9: GET /sitemap.xml → HTTP 200 application/xml (2.3 KB)
+             - Contains <urlset> and hreflang xhtml:link entries
+          
+          ✅ Test 10: GET /robots.txt → HTTP 200 text/plain; charset=utf-8
+             - Contains required directives:
+               ✓ Disallow: /admin
+               ✓ Disallow: /blog/preview
+               ✓ Sitemap: https://anna-modeling.com/sitemap.xml
+             - Cloudflare managed content preamble present (as expected)
+          
+          ✅ Test 11: Preview Flow (5-step verification)
+             C1: POST /api/auth/login → 200, JWT obtained
+             C2: POST /api/admin/blog/preview-token/qa-draft-1 → 200, preview token obtained
+             C3: GET /blog/qa-draft-slug?preview={token} → 200, draft accessible with banner
+             C4: POST /api/admin/blog/preview-token/qa-draft-1/revoke → 200, token revoked
+             C5: GET /blog/qa-draft-slug?preview={revoked_token} → 401, revoked token rejected
+          
+          Additional Verifications:
+          ✅ Cache-Control headers: All responses include "no-store, no-cache, must-revalidate"
+          ✅ 301 Location headers: Absolute URLs, no query strings, no self-references
+          ✅ Test data seeding: POST /api/_test/seed → 200 (idempotent)
+          
+          Test file: /app/external_qa_test.py
+          Results: /app/external_qa_results.txt
+          
+          NO REGRESSIONS DETECTED. All acceptance criteria verified against live preview URL.
 
 frontend:
   - task: "Multilingual landing page + shell (Landing, Navbar, Hero, Benefits, Earnings, Discretion, Testimonials, FAQ, ApplicationForm, Footer, FloatingContacts, MobileStickyCTA, LanguageSwitcher) with DE/EN/RU/ES/PT/PL"
@@ -363,3 +431,24 @@ agent_communication:
       All authentication, authorization, and data validation working as expected.
       
       NO ISSUES FOUND. Backend is production-ready.
+  - agent: "testing"
+    message: |
+      ✅ EXTERNAL QA RE-VERIFICATION COMPLETE - ALL 11 TESTS PASSED
+      
+      Re-verified all 10 acceptance criteria + preview flow against live preview URL via curl.
+      Test suite: /app/external_qa_test.py
+      Results: /app/external_qa_results.txt
+      
+      Summary:
+      ✅ /blog and /en/blog return real HTTP 200 with fully SSR lists (H1, cards, alt attributes)
+      ✅ DE and EN article pages return HTTP 200 with all 23 required SEO tags
+      ✅ 301 redirects work correctly (absolute URLs, single hop, no loops)
+      ✅ 404 responses for unknown/draft slugs without tokens
+      ✅ 401 responses for invalid/expired preview tokens
+      ✅ sitemap.xml returns HTTP 200 application/xml with urlset and hreflang
+      ✅ robots.txt returns HTTP 200 text/plain with all required directives
+      ✅ Preview flow works end-to-end (login → token → access → revoke → 401)
+      ✅ Cache-Control headers present on all responses
+      
+      NO REGRESSIONS DETECTED. All acceptance criteria verified.
+      The Next.js conversion is complete and production-ready.

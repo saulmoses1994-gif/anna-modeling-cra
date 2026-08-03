@@ -1,0 +1,218 @@
+
+[93m================================================================================[0m
+[93mANNA MODELING - EXTERNAL QA SUITE[0m
+[93mBase URL: https://anna-full-stack.preview.emergentagent.com[0m
+[93m================================================================================[0m
+
+[94m================================================================================[0m
+[94mTEST 0: SEED TEST DATA[0m
+[94m================================================================================[0m
+Running POST https://anna-full-stack.preview.emergentagent.com/api/_test/seed...
+Status: 200
+[92m✅ PASS: Test data seeded successfully[0m
+Created articles: 0
+Created redirects: 0
+
+[94m================================================================================[0m
+[94mTEST 1: GET /blog → HTTP 200 with SSR list[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/blog
+Status: 200
+Content-Type: text/html; charset=utf-8
+Body size: 4598 bytes
+[92m✅ PASS: Blog list page returns 200 with HTML, H1, and images with alt[0m
+
+[94m================================================================================[0m
+[94mTEST 2: GET /en/blog → HTTP 200 with SSR list[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/en/blog
+Status: 200
+Content-Type: text/html; charset=utf-8
+Body size: 4598 bytes
+[92m✅ PASS: English blog list page returns 200 with HTML, H1, and images with alt[0m
+
+[94m================================================================================[0m
+[94mTEST 3: GET /blog/der-weg-in-die-anna-modeling-welt → HTTP 200 with all SEO tags[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/blog/der-weg-in-die-anna-modeling-welt
+Status: 200
+Content-Type: text/html; charset=utf-8
+Body size: 9617 bytes
+[92m✅ PASS: Article page has all required SEO tags and content[0m
+✓ All 23 required tags present
+
+[94m================================================================================[0m
+[94mTEST 4: GET /en/blog/your-path-into-the-anna-modeling-world → HTTP 200 with all SEO tags[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/en/blog/your-path-into-the-anna-modeling-world
+Status: 200
+Content-Type: text/html; charset=utf-8
+Body size: 9648 bytes
+[92m✅ PASS: English article page has all required SEO tags and content[0m
+✓ All 23 required tags present
+
+[94m================================================================================[0m
+[94mTEST 5: GET /blog/alter-pfad → HTTP 301 with absolute Location (single hop)[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/blog/alter-pfad
+Status: 301
+Location: https://anna-full-stack.preview.emergentagent.com/blog/der-weg-in-die-anna-modeling-welt
+Redirect hops: 1
+Final status: 200
+[92m✅ PASS: Redirect is 301 with absolute URL, no query, single hop to 200[0m
+
+[94m================================================================================[0m
+[94mTEST 6: GET /blog/does-not-exist → HTTP 404[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/blog/does-not-exist
+Status: 404
+Content-Type: text/html; charset=utf-8
+[92m✅ PASS: Unknown slug returns 404 text/html[0m
+
+[94m================================================================================[0m
+[94mTEST 7: GET /blog/qa-draft-slug → HTTP 404 (draft without token)[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/blog/qa-draft-slug
+Status: 404
+Content-Type: text/html; charset=utf-8
+[92m✅ PASS: Draft without token returns 404 text/html[0m
+
+[94m================================================================================[0m
+[94mTEST 8: GET /blog/qa-draft-slug?preview=INVALID.TOKEN.HERE → HTTP 401[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/blog/qa-draft-slug?preview=INVALID.TOKEN.HERE
+Status: 401
+Content-Type: text/html; charset=utf-8
+[92m✅ PASS: Invalid preview token returns 401 text/html[0m
+
+[94m================================================================================[0m
+[94mTEST 9: GET /sitemap.xml → HTTP 200 application/xml[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/sitemap.xml
+Status: 200
+Content-Type: application/xml
+Body size: 2318 bytes
+[92m✅ PASS: Sitemap returns 200 application/xml with urlset and hreflang[0m
+
+[94m================================================================================[0m
+[94mTEST 10: GET /robots.txt → HTTP 200 text/plain[0m
+[94m================================================================================[0m
+URL: https://anna-full-stack.preview.emergentagent.com/robots.txt
+Status: 200
+Content-Type: text/plain; charset=utf-8
+Body:
+# As a condition of accessing this website, you agree to abide by the following
+# content signals:
+
+# (a)  If a Content-Signal = yes, you may collect content for the corresponding
+#      use.
+# (b)  If a Content-Signal = no, you may not collect content for the
+#      corresponding use.
+# (c)  If the website operator does not include a Content-Signal for a
+#      corresponding use, the website operator neither grants nor restricts
+#      permission via Content-Signal with respect to the corresponding use.
+
+# The content signals and their meanings are:
+
+# search:   building a search index and providing search results (e.g., returning
+#           hyperlinks and short excerpts from your website's contents). Search does not
+#           include providing AI-generated search summaries.
+# ai-input: inputting content into one or more AI models (e.g., retrieval
+#           augmented generation, grounding, or other real-time taking of content for
+#           generative AI search answers).
+# ai-train: training or fine-tuning AI models.
+# use:      how AI systems may consume the content (immediate, reference, or full).
+
+# ANY RESTRICTIONS EXPRESSED VIA CONTENT SIGNALS ARE EXPRESS RESERVATIONS OF
+# RIGHTS UNDER ARTICLE 4 OF THE EUROPEAN UNION DIRECTIVE 2019/790 ON COPYRIGHT
+# AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
+
+# BEGIN Cloudflare Managed content
+
+User-agent: *
+Content-Signal: search=yes,ai-train=no,use=reference
+Allow: /
+
+User-agent: Amazonbot
+Disallow: /
+
+User-agent: Applebot-Extended
+Disallow: /
+
+User-agent: Bytespider
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: ClaudeBot
+Disallow: /
+
+User-agent: CloudflareBrowserRenderingCrawler
+Disallow: /
+
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: meta-externalagent
+Disallow: /
+
+# END Cloudflare Managed Content
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /blog/preview
+
+Sitemap: https://anna-modeling.com/sitemap.xml
+
+[92m✅ PASS: robots.txt returns 200 text/plain with required directives[0m
+
+[94m================================================================================[0m
+[94mTEST 11: PREVIEW FLOW TEST[0m
+[94m================================================================================[0m
+
+C1: POST /api/auth/login
+Status: 200
+✓ Login successful, JWT obtained
+
+C2: POST /api/admin/blog/preview-token/qa-draft-1
+Status: 200
+✓ Preview token obtained
+
+C3: GET /blog/qa-draft-slug?preview={token}
+Status: 200
+✓ Draft accessible with preview token, banner present
+
+C4: POST /api/admin/blog/preview-token/qa-draft-1/revoke
+Status: 200
+✓ Preview token revoked
+
+C5: GET /blog/qa-draft-slug?preview={revoked_token}
+Status: 401
+✓ Revoked token returns 401
+
+[93m================================================================================[0m
+[93mFINAL SUMMARY[0m
+[93m================================================================================[0m
+[92m✅ Test 1: /blog[0m
+[92m✅ Test 2: /en/blog[0m
+[92m✅ Test 3: DE article with SEO[0m
+[92m✅ Test 4: EN article with SEO[0m
+[92m✅ Test 5: 301 redirect[0m
+[92m✅ Test 6: 404 for unknown slug[0m
+[92m✅ Test 7: 404 for draft without token[0m
+[92m✅ Test 8: 401 for invalid preview token[0m
+[92m✅ Test 9: sitemap.xml[0m
+[92m✅ Test 10: robots.txt[0m
+[92m✅ Test 11: Preview flow[0m
+
+[93mTotal: 11/11 tests passed[0m
+
+[92m================================================================================
+ALL TESTS PASSED - EXTERNAL QA SUITE COMPLETE
+================================================================================[0m
+
