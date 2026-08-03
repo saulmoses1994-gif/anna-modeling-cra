@@ -114,3 +114,63 @@ See `/app/memory/test_credentials.md`. Admin password lives only in
    fallback with `cache.html.routes`? Await KV entry.
 2. Retest the same QA suite against production.
 3. Kick off Phase 2 — start with Resend email notifications.
+
+## Phase 3 — Full CRA → Next.js Conversion (2026-08)
+Migrated the entire stack to a single Next.js 15 (App Router) full-stack app
+while preserving 100% of Phase 2 behaviour and URLs. External QA suite passes
+on preview URL through Cloudflare ingress.
+
+### What changed
+- **Backend**: FastAPI → Next.js Route Handlers. All 35 `/api/*` endpoints
+  ported 1:1 into a single `/app/app/api/[[...path]]/route.js` dispatcher
+  (auth, applications, settings, blog CRUD, revisions, scheduler, preview
+  tokens, snippets, redirects, internal-links). Uses `jsonwebtoken` (HS256)
+  and `bcryptjs`. UUIDs (`uuid` v11) throughout — no Mongo ObjectIds.
+  Scheduler runs as a `setInterval(60s)` inside the shared Mongo helper,
+  guarded by `global.__annaSchedulerStarted` for single-process semantics.
+- **MongoDB**: Same collection names — users, applications, settings,
+  articles, redirects, article_revisions, article_snippets. Same indexes
+  (unique partial indexes on `de.slug` and `en.slug`).
+- **SSR blog**: `/blog`, `/en/blog`, `/blog/{slug}`, `/en/blog/{slug}` are
+  Next.js Route Handlers (`route.js`) that return **real HTTP** responses
+  with `text/html` bodies — NOT SPA shells. They exactly reproduce the
+  FastAPI SSR renderer (three JSON-LD blocks, hreflang, canonical, OG,
+  Twitter, tables + callout brand CSS). Real HTTP 301 redirects with an
+  absolute Location header (single hop, chain-follow-through on slug
+  changes). Real 404 for unknown/draft/archived. Real 401 for invalid or
+  expired preview tokens (respects `preview_epoch` revocation).
+- **Sitemap & robots**: `/sitemap.xml` and `/robots.txt` are dynamic route
+  handlers with hreflang alternate links.
+- **Frontend shell**: React components ported verbatim from
+  `frontend/src/` to `/app/src/`. `react-router-dom` replaced by
+  `/app/src/lib/router-shim.jsx` (Link with `to=` → next/link, useNavigate
+  → useRouter, useParams, useSearchParams, useLocation, `<Navigate>`).
+  `react-helmet-async` removed entirely — SEO now lives in SSR route
+  handlers. `useT()` and `useAuth()` were made SSR-null-safe with
+  fallbacks (German default translations, signed-out state) so Next.js
+  static prerender doesn't error.
+- **Admin**: TipTap 2.11.5 + `@tiptap/core` + all extensions (table/row/
+  header/cell, link, image, placeholder) + `diff` library. Editor page
+  compiles under `NODE_OPTIONS=--max-old-space-size=1536`.
+
+### Kept unchanged
+- Multilingual landing page (DE/EN/RU/ES/PT/PL) with hero, benefits,
+  earnings, discretion, testimonials, FAQ, application form, floating
+  contacts, mobile sticky CTA.
+- Every `data-testid` attribute.
+- Brand system: Cream `#FAF6EE`, wine-red `#B30016`, Cormorant Garamond
+  serif + Manrope sans.
+- All URLs: `/`, `/blog`, `/blog/{de-slug}`, `/en/blog`, `/en/blog/{en-slug}`,
+  `/admin`, `/admin/*`, `/sitemap.xml`, `/robots.txt`.
+
+### QA proof
+Raw curl output at `/app/test_reports/nextjs_qa/curl_output.txt` and full
+SSR HTML sample at `/app/test_reports/nextjs_qa/article_de.html`. All 11
+external acceptance checks pass. Backend testing agent verified all 35
+`/api/*` endpoints (60+ test cases, 14 test groups) with full parity.
+
+### Data migration
+Fresh MongoDB. Seed helper `POST /api/_test/seed` populates two paired
+DE/EN articles + a draft + two 301 redirects for smoke tests. For real
+data migration, `mongorestore` a dump from the source Emergent project
+into `DB_NAME=anna_modeling` — collection names match 1:1.
