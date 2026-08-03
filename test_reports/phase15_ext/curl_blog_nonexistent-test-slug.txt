@@ -1,0 +1,21 @@
+===================================================================
+GET https://model-recruit.preview.emergentagent.com/blog/nonexistent-test-slug
+===================================================================
+HTTP/2 404 
+date: Sun, 02 Aug 2026 16:49:04 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a24e92e0f8dee82c-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+access-control-max-age: 300
+x-powered-by: Express
+set-cookie: __cf_bm=k9KYNZZ7MrXYPmThkO_eHoQmgfuTsenDUPjDp1sXOVE-1785689344.1514633-1.0.1.1-ETIJbW4B_xulhcOCWdt47cr56V1OBEHYgVEDR.vsWi_3_d1_qXNpQPtZr1OMpaNAg9UmE9Iu.NPmhja7sMKM_Kf8FeV5nUrF.or10ORHuy0fM37bxxRmu8nQ5777XF4i; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Sun, 02 Aug 2026 17:19:04 GMT
+x-robots-tag: noindex, nofollow
+
+<h1>404 Article not found</h1><script>(function(){function c(){var b=a.contentDocument||(a.contentWindow&&a.contentWindow.document);if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a24e92e0f8dee82c',t:'MTc4NTY4OTM0NA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script>
+

@@ -1,0 +1,42 @@
+{
+  "summary": "Phase 1.5 external SSR verification against public HTTPS hostname (https://model-recruit.preview.emergentagent.com) via Cloudflare + K8s ingress + CRA setupProxy + FastAPI. ALL 13 required test cases PASS. Zero occurrences of the CRA noscript shell 'You need to enable JavaScript to run this app.' in any of the 6 blog URLs, verified across 12 consecutive cache-busted Googlebot requests (4 URLs x 3 iterations). 301/404/401 all return correct status without CRA shell. Regression checks pass: /, /admin/login still SPA; /api/blog/list still JSON; /sitemap.xml includes current slugs and excludes redirected old slug 'ein-tag-neu'.",
+  "backend_issues": {
+    "critical": [],
+    "minor": []
+  },
+  "frontend_issues": {
+    "ui_bugs": [],
+    "integration_issues": [],
+    "design_issues": []
+  },
+  "test_report_links": [
+    "/app/test_reports/phase15_ext2/"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "setupProxy.js correctly uses selfHandleResponse:true which is essential — do not regress; without it, webpack-dev-server historyApiFallback rewrites FastAPI 301/404 to CRA index.html shell (the exact bug the user reported).",
+    "JSON-LD in SSR uses default json.dumps spacing ('\"@type\": \"BlogPosting\"' with a space). Spec text used no-space form but this is valid JSON and semantically identical; Google will parse it fine. No action needed."
+  ],
+  "updated_files": [],
+  "success_rate": {"backend": "100%", "frontend": "N/A (backend-only test)"},
+  "test_credentials": "not used (all endpoints public)",
+  "seed_data_creation": "none",
+  "retest_needed": false,
+  "should_main_agent_self_test": false,
+  "context_for_next_testing_agent": "External SSR is verified working end-to-end through Cloudflare. If user reports CRA shell again, first re-check /app/frontend/src/setupProxy.js still has selfHandleResponse:true and covers /blog, /blog/*, /en/blog, /en/blog/*, /sitemap.xml, /robots.txt. Also confirm supervisor 'frontend' service is running (that is where setupProxy runs); if the frontend container is down, ingress may route /blog directly and behavior may differ. Raw curl captures saved in /app/test_reports/phase15_ext2/.",
+  "detailed_results": {
+    "/blog": {"status": 200, "title_ok": true, "canonical_ok": true, "hreflang": ["de","en","x-default"], "h1_present": true, "cra_shell": false},
+    "/en/blog": {"status": 200, "title": "Journal · Anna Modeling", "hreflang": ["de","en","x-default"], "cra_shell": false},
+    "/blog/ein-tag-im-leben": {"status": 200, "title": "Ein Tag im Leben eines Modells | Anna Modeling", "canonical_ok": true, "jsonld_blocks": 3, "blogposting_present": true, "h1_present": true, "welcome_text_present": true, "cra_shell": false},
+    "/en/blog/a-day-in-the-life": {"status": 200, "title": "A Day in the Life of a Model | Anna Modeling", "canonical_ok": true, "blogposting_present": true, "h1_present": true, "cra_shell": false},
+    "/blog/ein-tag-neu": {"status": 301, "location": "https://model-recruit.preview.emergentagent.com/blog/ein-tag-im-leben", "location_absolute": true, "content_length": 0, "target_resolves_200": true},
+    "/blog/nonexistent-test-slug": {"status": 404, "cra_shell": false},
+    "/blog/verdienst-erklaert": {"status": 404, "cra_shell": false},
+    "/blog/verdienst-erklaert?preview=BAD.TOKEN.HERE": {"status": 401, "cra_shell": false},
+    "/": {"status": 200, "spa_shell_present": true, "contains_anna_modeling": true},
+    "/admin/login": {"status": 200, "spa_shell_present": true},
+    "/api/blog/list?lang=de": {"status": 200, "content_type": "application/json", "items": 1},
+    "/sitemap.xml": {"status": 200, "content_type": "application/xml", "includes": ["ein-tag-im-leben","a-day-in-the-life"], "excludes_renamed": true},
+    "consistency_12_requests": {"total": 12, "cra_shell_hits": 0, "h1_missing": 0}
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "summary": "Phase 2 backend tests all pass (19/19). Verified scheduled publish/unpublish end-to-end with manual scheduler tick, scheduler validation (400 on missing scheduled_at), scheduler/upcoming lists filtered correctly, revision snapshotting on PUT (kind='update' at top), restore creating 'pre-restore' revision, snippets CRUD + auth (401 unauth) + validation (422 empty), SSR CSS contains `article table` and `article .callout` rules, Phase 1.5 SSR regressions (200 for /blog, /en/blog, DE+EN article pages; 301 absolute redirect for renamed slug; 404 for unknown slug; SPA still served for / and /admin/login; /api/blog/list still JSON), and preview-token flow (valid token yields 200 with noindex; invalid token yields 401). Cleanup step reverts verdienst-erklaert to draft and confirms ein-tag-im-leben remains published.",
+  "backend_issues": {"critical": [], "minor": []},
+  "frontend_issues": {"ui_bugs": [], "integration_issues": [], "design_issues": []},
+  "test_report_links": [
+    "/app/backend/tests/test_phase2_scheduler_snippets.py",
+    "/app/test_reports/pytest/phase2_results.xml"
+  ],
+  "action_items": [],
+  "critical_code_review_comments": [
+    "server.py is ~1370 lines — should be split into modules (blog admin, ssr, scheduler, snippets, auth) for maintainability.",
+    "Preview token endpoint stores no revocation record beyond preview_epoch on the article, but /blog/{slug}?preview=... path does not appear to check preview_epoch against token iat — verify revoke actually invalidates outstanding tokens (not in scope of this test pass).",
+    "SnippetIn model has no update (PUT) endpoint — only create/list/delete. If UI expects edit, this will be a gap."
+  ],
+  "updated_files": ["/app/backend/tests/test_phase2_scheduler_snippets.py"],
+  "success_rate": {"backend": "100%", "frontend": "not tested (backend-only per request)"},
+  "test_credentials": "admin@annamodels.de / ADMIN_PASSWORD from /app/backend/.env",
+  "seed_data_creation": "None. Used existing article ids: 7b4796b8-... (ein-tag-im-leben, kept published) and b55575aa-... (verdienst-erklaert, reverted to draft with scheduled_at=null, unpublish_at=null, published_at=null after tests).",
+  "retest_needed": false,
+  "main_agent_can_self_test": true,
+  "context_for_next_testing_agent": "Regression suite at /app/backend/tests/test_phase2_scheduler_snippets.py covers scheduler, snippets, SSR CSS, preview tokens, and Phase 1.5 SSR regressions. Reads ADMIN_PASSWORD from /app/backend/.env and BASE_URL from REACT_APP_BACKEND_URL (fallback: /app/frontend/.env). Uses manual POST /api/admin/blog/scheduler/tick — no need to wait 60s for the background watcher."
+}

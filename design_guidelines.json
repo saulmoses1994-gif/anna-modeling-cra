@@ -1,0 +1,146 @@
+{
+  "project_name": "Anna Models Recruitment Platform",
+  "app_type": "hybrid_fullstack",
+  "theme_strategy": {
+    "theme": "Dark",
+    "archetype": "Archetype 5 (Jewel & Luxury)",
+    "vibe": "Cinematic, moody, expensive, discreet, high-end fashion editorial",
+    "reasoning": "The 'Anna Models' brand requires a premium, inviting, yet highly discreet presence for recruiting high-earning models (up to 20k/mo). The dark theme paired with deep red and wine tones establishes an exclusive, private-banking-meets-Vogue aesthetic."
+  },
+  "typography": {
+    "headings": {
+      "font_family": "Cormorant Garamond, serif",
+      "weights": ["300", "400", "600"],
+      "classes": "font-serif tracking-tight",
+      "usage": "H1, H2, H3, large quotes, hero text."
+    },
+    "body": {
+      "font_family": "Manrope, sans-serif",
+      "weights": ["300", "400", "500"],
+      "classes": "font-sans leading-relaxed tracking-wide",
+      "usage": "Paragraphs, labels, form inputs, admin dashboard data."
+    },
+    "accents": {
+      "classes": "uppercase tracking-[0.2em] text-xs font-semibold",
+      "usage": "Overlines, small labels, category tags."
+    },
+    "hierarchy_rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-light",
+      "h2": "text-3xl sm:text-4xl lg:text-5xl",
+      "h3": "text-xl sm:text-2xl",
+      "body": "text-base sm:text-lg"
+    }
+  },
+  "color_palette": {
+    "background": {
+      "primary": "#0A0A0A",
+      "secondary": "#121212",
+      "tertiary": "#1A1718"
+    },
+    "brand_red": {
+      "dark_wine": "#4A040E",
+      "crimson": "#8B0000",
+      "vibrant": "#D91627",
+      "glow": "rgba(217, 22, 39, 0.15)"
+    },
+    "text": {
+      "primary": "#FFFFFF",
+      "secondary": "#A1A1AA",
+      "muted": "#71717A"
+    },
+    "accents": {
+      "gold": "#D4AF37",
+      "silver": "#E4E4E7"
+    },
+    "ui_elements": {
+      "border": "rgba(255,255,255,0.08)",
+      "input_bg": "#121212",
+      "button_primary_bg": "#D91627",
+      "button_primary_hover": "#ED1C24",
+      "button_secondary_bg": "transparent",
+      "button_secondary_border": "rgba(255,255,255,0.2)"
+    },
+    "rules": {
+      "gradients": "Avoid flat SaaS gradients. Use radial glows to highlight text or sections. E.g., a subtle dark red glow behind the hero text.",
+      "contrast": "Ensure minimum 4.5:1 ratio for text. Use text-shadow on hero images."
+    }
+  },
+  "spacing_and_layout": {
+    "marketing_page": {
+      "grid": "MODE A: Tetris Grid. Asymmetrical layouts, overlapping images, breathing room.",
+      "padding": "Generous spacing: py-24 or py-32 for major sections.",
+      "hero": "Full viewport height (min-h-screen) with center-left aligned typography to allow the right side of the image to breathe."
+    },
+    "admin_dashboard": {
+      "grid": "MODE B: Control Room Grid. Strict hierarchy, dense spacing (gap-4 or gap-6), Sidebar layout.",
+      "cards": "Flat background (bg-zinc-950), 1px border (border-white/10), no heavy drop shadows."
+    }
+  },
+  "surfaces_and_textures": {
+    "header": "Glassmorphism: bg-black/60 backdrop-blur-xl border-b border-white/10. Sticky top.",
+    "cards_marketing": "Dark glass: bg-zinc-900/40 backdrop-blur-md border border-white/5.",
+    "hero_overlay": "Gradient overlay to ensure readability: bg-gradient-to-r from-black/80 via-black/40 to-transparent.",
+    "effects": "Use a subtle grain/noise overlay on the marketing page background to enhance the cinematic luxury feel."
+  },
+  "motion_interactions": {
+    "transitions": "Smooth, slow easing for a premium feel (duration-500 ease-out).",
+    "hover_states": "Buttons scale up slightly (scale-105). Text links use an animated underline (width expansion).",
+    "entrance": "Fade up and in for typography and images on scroll using framer-motion (y: 20, opacity: 0 -> y: 0, opacity: 1)."
+  },
+  "components": {
+    "buttons": {
+      "primary": "Solid vibrant red background, white text, sharp corners or slight radius (rounded-sm). MUST HAVE hover state.",
+      "floating_contact": "Fixed bottom-right corner. Stacked icons (WhatsApp, Telegram, Email). Use respective brand colors (WhatsApp Green, Telegram Blue) BUT mute them slightly to fit the dark theme, or use pure white/gold icons on dark red circular backgrounds."
+    },
+    "forms": {
+      "style": "Shadcn UI base, heavily customized. Dark backgrounds, 1px white/10 borders. Focus state MUST be a deep red ring (ring-brand_red-vibrant/50).",
+      "structure": "Single-step clean layout or accordions for 'About', 'Measurements', 'Photos'."
+    },
+    "icons": {
+      "library": "lucide-react for standard UI, react-icons for WhatsApp/Telegram logos."
+    }
+  },
+  "media_and_images": {
+    "guidelines": "Images must feel like a Vogue editorial. No cheap stock aesthetics. Ensure all images have a dark overlay if text is placed on top.",
+    "image_urls": {
+      "hero_background": {
+        "url": "https://images.pexels.com/photos/30946873/pexels-photo-30946873.jpeg?auto=compress&cs=tinysrgb&dpr=2&h=1080&w=1920",
+        "description": "Dramatic night portrait of a woman in a red gown. Used as the main hero background. Needs a left-to-right black gradient overlay so text on the left is readable.",
+        "placement": "Hero Section Background"
+      },
+      "benefits_atmosphere": {
+        "url": "https://images.unsplash.com/photo-1723516908282-b3c795e9416a?crop=entropy&cs=srgb&fm=jpg&ixid=M3w3NDk1Nzd8MHwxfHNlYXJjaHw0fHxsdXh1cnklMjBob3RlbCUyMGxvYmJ5JTIwZGFya3xlbnwwfHx8fDE3Nzg1MzEyODV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Luxury hotel lobby with elegant stairs. Use to set the high-end lifestyle tone in the benefits or earnings section.",
+        "placement": "Benefits / Earnings Section"
+      },
+      "testimonials_bg": {
+        "url": "https://images.unsplash.com/photo-1768400595620-fc620f445b97?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTZ8MHwxfHNlYXJjaHwyfHxjaGFtcGFnbmUlMjBnbGFzcyUyMGRhcmslMjBtb29keXxlbnwwfHx8fDE3Nzg1MzEyODV8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Moody, abstract portrait. Use for anonymous testimonial avatars or section backgrounds.",
+        "placement": "Testimonials Section"
+      }
+    }
+  },
+  "specific_page_instructions": {
+    "landing_page": {
+      "hero": "Headline must emphasize 'high earnings & discretion' (e.g., 'Elevate Your Lifestyle'). CTA: 'Apply Now' leading to form.",
+      "benefits_grid": "Use a Bento/Tetris grid. Highlight 'Up to €20,000/month', '€500/hour', 'Premium Clientele', 'Absolute Discretion'.",
+      "faq": "Use Shadcn Accordion component. Dark style.",
+      "application_form": "Ensure fields for measurements (height, weight, dress size), languages, city, and a file upload zone for photos (Shadcn customized)."
+    },
+    "admin_dashboard": {
+      "layout": "Sidebar navigation (Applications, Settings). Main area shows a data table of applicants.",
+      "table": "Shadcn DataTable. Columns: Name, Age, City, Status, Date. Clicking a row opens a Dialog or Sheet (Shadcn) to view full details and photos."
+    }
+  },
+  "instructions_to_main_agent": [
+    "Strictly adhere to the dark theme and the red accent colors provided. Do not use generic Tailwind blue or indigo.",
+    "Use 'Cormorant Garamond' for headings (requires adding to Google Fonts import).",
+    "All interactive elements (buttons, form inputs, navigation links) MUST include a 'data-testid' attribute in kebab-case (e.g., data-testid='hero-apply-button').",
+    "Ensure Shadcn UI components (Forms, Inputs, Select, Dialog, Accordion) are heavily customized via Tailwind classes to match the dark luxury aesthetic (remove default white backgrounds, use transparent/dark backgrounds with 1px borders).",
+    "Include floating contact buttons fixed to the bottom right for WhatsApp, Telegram, and Email. Ensure they are accessible on mobile.",
+    "Make the site mobile-first responsive. Ensure the hero image does not exceed 80vh on mobile or is properly cropped.",
+    "Implement bilingual support structure (German + English) or keep copy primarily English with German hints if localization framework is not provided.",
+    "Avoid the 'Center-Everything Disease' on the marketing page. Use asymmetrical layouts to create visual tension.",
+    "Build the admin panel under a separate route (e.g., /admin) using a dense, functional layout (Mode B) without the heavy artistic flair of the landing page."
+  ]
+}

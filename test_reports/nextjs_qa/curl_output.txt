@@ -1,0 +1,219 @@
+----------------------------------------------------------------------
+1) /blog (SSR list DE)              → expect 200
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/blog
+----------------------------------------------------------------------
+HTTP/2 200 
+date: Mon, 03 Aug 2026 14:51:59 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25624c0ce7f23d3-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=htLu5o7MPYPZyPTeD6kDD79agY8zqjx7Oap9h08TOhs-1785768719.4888551-1.0.1.1-VvevJZX.FnJdDrbVYvD7dSQKnNYtTfWD7IWB.BkxITvGpy1WaUPaewHTkDQn5dIvV8TmuzFwT.41I5wsdn8SIJMFSDA7JKKUOyAylWrs2cwZCnhhItzLgXcTT4.fpWlY; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:21:59 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+2) /en/blog (SSR list EN)           → expect 200
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/en/blog
+----------------------------------------------------------------------
+HTTP/2 200 
+date: Mon, 03 Aug 2026 14:52:00 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25624c32cf21642-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=px6gJHCZOnBkGFUlHgIVdE3dyFOs3MnUkWjzumeFTUY-1785768719.8631654-1.0.1.1-Qdg3x3w1.UPGC4NWKlTUX2wbjlQPlJSClIWJlE89lwdWVAt1ZsP9vYD8QOeECnNM0sj6VRkclePu1KZ5Usy9chHWFZZOwqdNiFOXBA84kcWGmUA4KW1cdqFLTxZ_sKZL; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:00 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+3) /blog/{de-slug} (published)      → expect 200
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/blog/der-weg-in-die-anna-modeling-welt
+----------------------------------------------------------------------
+HTTP/2 200 
+date: Mon, 03 Aug 2026 14:52:00 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25624c59babf433-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=_goruxz6fEecgx1PYjuIk0MCCN.S_jUVNVRe7BA3ZBk-1785768720.2508504-1.0.1.1-5gWMJmTsemwR5yzkaks7uiNmYOBhnPT3ZXuBwVBKwfTQI7rR_UDdI3unJrG.HP_PX6xS4SRsyZPeOSgyWC8EPpAvdFoXWzOgfePM9qam1ch4dV6UWFxeJwyBq6uDs_kE; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:00 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+4) /en/blog/{en-slug} (published)   → expect 200
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/en/blog/your-path-into-the-anna-modeling-world
+----------------------------------------------------------------------
+HTTP/2 200 
+date: Mon, 03 Aug 2026 14:52:01 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25624c8cf8deade-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=YnlVWsC_lOm7AEhvppNu1XjXJuZQZqAHGSw9FUWe1Sg-1785768720.763152-1.0.1.1-4Fa4diLJRebRoYZHyl1Pkjjg4yA7DniUv9J6R_znFxNJipcRp5Pj1F4O_h7d2WM2oD_x1mqMnu5.ObncEXPGzMPL36m7C0qdKdBekBdovf40MMGYr0kEhn0ubFn0cRhO; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:01 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+5) /blog/{old-slug} (renamed)       → expect 301
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/blog/alter-pfad
+----------------------------------------------------------------------
+HTTP/2 301 
+date: Mon, 03 Aug 2026 14:52:01 GMT
+location: https://anna-full-stack.preview.emergentagent.com/blog/der-weg-in-die-anna-modeling-welt
+cf-ray: a25624cdd8d3e544-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=OnP3Xp3WiD_JWiO_nE60HomS2QBKTEqDTkOmQhWGOIs-1785768721.5722532-1.0.1.1-oeWVj1uvyZ5V9BXzyHDKnvtvbShTjyKdHWD36m31ye9Q8LaMewXPqmHqqxhODVnN8bV9QrcYJ1QoUL0DQ0DodZmKp28OxMLoh_r1rQgRslt6cLMOSKZ6kg0Pqo5ZjkCq; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:01 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+6) /blog/{unknown-slug}             → expect 404
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/blog/does-not-exist
+----------------------------------------------------------------------
+HTTP/2 404 
+date: Mon, 03 Aug 2026 14:52:02 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25624d09a8c5c93-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=irgwHm3OsSV8I5UTe1XOPBDV6Lb0y1VrqSvNVMyEuq8-1785768722.0185351-1.0.1.1-PaVwXw3fKClviBjkI_APNGeum5gqVpR35Fex8tDTGNk8vpaVh95WUX3xVJckKh4pruuT2k.lXEsVLgCXziTwJV0._P1aaxRcTbNvv11o5E_ELlTx.tl6Wm7ePMnlFuhu; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:02 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+7) /blog/{draft-slug} (no token)    → expect 404
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/blog/qa-draft-slug
+----------------------------------------------------------------------
+HTTP/2 404 
+date: Mon, 03 Aug 2026 14:52:02 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25624d288e7eae7-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=sZ7kR8D1U0RtPyV5a7gn2VlXM7ucvssCwz3HRC4wRRA-1785768722.3241842-1.0.1.1-1YnWYGPtB89J5HYoj_txjhCgMJLl5NSk2ii_bGh.tAq155ajKRPMUg8p2jt4IWBEa0HqSGk0FXCpLmWS21_TRF1Y0ro1_TLgV20oka2ok399PKXl_iXEYPLg8C4mzdOD; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:02 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+8) /blog/{slug}?preview=INVALID     → expect 401
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/blog/qa-draft-slug?preview=INVALID.TOKEN.HERE
+----------------------------------------------------------------------
+HTTP/2 401 
+date: Mon, 03 Aug 2026 14:52:02 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25624d43c42f4e6-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=uzdVM8fGDyB2oTvSDqPRyrUyIcKNS.UaEXsgZihaa60-1785768722.5949352-1.0.1.1-XylpG8fd6aJ_WtXmYYGPBhX_L3hUORenxDfmTrsyYxUkzS2MrCLD8QPxXx02mnFVtnT2KizTGjDhzt2DDXY.z6Fn9LUgBvnXGYdkLrPeaxoF06Eabwm5SZ29_GE22cdG; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:02 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+9) /sitemap.xml                     → expect 200 xml
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/sitemap.xml
+----------------------------------------------------------------------
+HTTP/2 200 
+date: Mon, 03 Aug 2026 14:52:03 GMT
+content-type: application/xml
+cf-ray: a25624d54e5bfa1f-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: no-store, no-cache, must-revalidate
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-max-age: 300
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS, HEAD, PATCH
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+set-cookie: __cf_bm=Ge6FxrSTY8xwDKfR3UJ8oYdc2nVRjL_QfWCQSAszz0g-1785768722.763465-1.0.1.1-InXCA0JqNE5niX6QQDmTZsmyHs7SSMPwXt8jVtXa91nz5XObiWe_bUzIhHW0g9XC2QXGrtKnrBqkMZumCvjp_NkHxsMu5CVraKKXqBEhd1hIs5HOA1KF7NA3sZRXJBbY; HttpOnly; SameSite=None; Secure; Path=/; Domain=preview.emergentagent.com; Expires=Mon, 03 Aug 2026 15:22:03 GMT
+x-robots-tag: noindex, nofollow
+
+
+----------------------------------------------------------------------
+10) /robots.txt                     → expect 200 txt
+curl -sS -D - -o /dev/null  https://anna-full-stack.preview.emergentagent.com/robots.txt
+----------------------------------------------------------------------
+HTTP/2 200 
+date: Mon, 03 Aug 2026 14:52:04 GMT
+content-type: text/plain; charset=utf-8
+content-length: 1948
+server: cloudflare
+cf-ray: a25624dafd80113e-ORD
+
+
