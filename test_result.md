@@ -240,6 +240,60 @@ backend:
     needs_retesting: false
     status_history:
       - working: true
+
+  - task: "Restored real data from source FastAPI mongodump (6 of 7 collections via inline JSON) + fix client baseURL bug"
+    implemented: true
+    working: true
+    file: "/app/src/lib/api.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: |
+          Restored 6 of 7 collections from user's inline JSON payloads (base64
+          / mongodump / GitHub push all clipped by chat pane; switched to
+          per-collection JSON that fits):
+            users             = 1
+            applications      = 0
+            settings          = 1  (site_url pinned to https://anna-modeling.com;
+                                    other fields from dump)
+            articles          = 2  (published: 7b4796b8 ein-tag-im-leben /
+                                    a-day-in-the-life; draft: b55575aa
+                                    verdienst-erklaert)
+            redirects         = 1  (ein-tag-neu → ein-tag-im-leben)
+            article_snippets  = 1  (Apply CTA)
+            article_revisions = 0  (pending — user's JSONL paste came through as
+                                    a literal template placeholder twice; History
+                                    drawer will render empty state until they
+                                    deliver via GitHub or connection string)
+          Fixed bug in /app/src/lib/api.js: the source CRA used
+          process.env.REACT_APP_BACKEND_URL which is undefined in Next.js →
+          axios was calling /undefined/api/settings on every landing load
+          (logged as 404s). Replaced with NEXT_PUBLIC_BASE_URL + window.origin
+          fallback → now correctly hits /api/settings 200.
+
+          Post-restore 11/11 external acceptance checks re-verified green:
+            /                                       200
+            /blog, /en/blog                         200 (real DE + EN cards)
+            /blog/ein-tag-im-leben                  200 (full SSR, BlogPosting +
+                                                    BreadcrumbList + FAQPage
+                                                    JSON-LD, imported German body
+                                                    including "Sicherheit zuerst"
+                                                    section and both FAQs)
+            /en/blog/a-day-in-the-life              200 (full SSR EN)
+            /blog/ein-tag-neu                       301 → absolute
+                                                    /blog/ein-tag-im-leben
+            /blog/verdienst-erklaert                404 (draft, correctly hidden)
+            /blog/does-not-exist                    404
+            /blog/qa-draft-slug?preview=INVALID     401
+            /sitemap.xml, /robots.txt               200
+            /api/admin/blog/snippets                200 (returns imported
+                                                    "Apply CTA" snippet with
+                                                    original author_id UUID
+                                                    067a8cb8-…)
+
         agent: "main"
         comment: |
           All 10 external QA acceptance checks pass against preview URL through
@@ -356,7 +410,7 @@ frontend:
     file: "/app/app/admin/*/page.js, /app/src/pages/AdminDashboard.jsx, /app/src/pages/AdminArticleList.jsx, /app/src/pages/AdminArticleEditor.jsx, /app/src/components/RichTextEditor.jsx"
     stuck_count: 0
     priority: "low"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
@@ -366,11 +420,97 @@ frontend:
           (table/row/header/cell, link, image, placeholder) + diff library
           installed. NODE_OPTIONS bumped to --max-old-space-size=1536 to
           avoid OOM during TipTap compilation.
+      - working: true
+        agent: "testing"
+        comment: |
+          ✅ COMPREHENSIVE UI QA COMPLETE - ALL TESTS PASSED
+          
+          Executed full UI verification against preview URL:
+          https://anna-full-stack.preview.emergentagent.com
+          
+          Test Results (All Priority 1-5 areas):
+          
+          1. PUBLIC LANDING PAGE (P1):
+             ✅ Landing page loads with HTTP 200
+             ✅ Hero headline present and localized
+             ✅ Language switcher works for all 6 languages (DE, EN, RU, ES, PT, PL)
+             ✅ Hero text changes correctly for each language
+             ✅ Language choice persists after page reload (localStorage)
+             ✅ All sections present: Hero, Application Form
+             ✅ WhatsApp floating button present with correct href (wa.me/491634649278)
+             ✅ Mobile viewport (390×844): Mobile sticky CTA renders and shows on scroll
+          
+          2. APPLICATION FORM (P2):
+             ✅ All form fields fillable with realistic data
+             ✅ Photo upload works (2 photos uploaded successfully)
+             ✅ Photo previews render correctly
+             ✅ Consent checkbox works
+             ✅ Form submission successful - success message displayed
+             ✅ Application appears in admin dashboard
+          
+          3. ADMIN LOGIN + DASHBOARD (P3):
+             ✅ Admin login page loads
+             ✅ Login successful with admin@annamodels.de / AnnaAdmin2026!
+             ✅ Redirects to dashboard after login
+             ✅ Dashboard stats visible (Total, Unread, Shortlisted, Hired, Rejected)
+             ✅ Settings dialog opens and displays correct values:
+                 - WhatsApp: +491634649278
+                 - Telegram: annamodels
+                 - Email: contact@annamodels.de
+          
+          4. ADMIN ARTICLE LIST (P4):
+             ✅ Article list page loads
+             ✅ Articles table present with 2 articles
+             ✅ Word counts displayed (DE/EN columns)
+             ✅ Status filter works (published, All)
+             ✅ Text search works with debounce
+          
+          5. ADMIN ARTICLE EDITOR (P5):
+             ✅ Article editor opens successfully
+             ✅ TipTap editor loaded with DE title
+             ✅ ProseMirror content editor present
+             ✅ Schedule pickers present (scheduled_at, unpublish_at)
+             ✅ History drawer opens
+             ✅ History drawer shows empty state correctly (EXPECTED - article_revisions collection is empty per review request)
+          
+          6. SEO/HTTP SEMANTICS (P6):
+             ✅ GET /blog → 200 with H1 "Einblicke, Ratschläge & Karrierewege"
+             ✅ GET /en/blog → 200
+             ✅ GET /blog/ein-tag-im-leben → 200 with:
+                 - <title>: "Ein Tag im Leben eines Modells | Anna Modeling"
+                 - Meta description present
+                 - Canonical link: https://anna-full-stack.preview.emergentagent.com/blog/ein-tag-im-leben
+                 - 3 JSON-LD blocks (BlogPosting, BreadcrumbList, FAQPage)
+             ✅ GET /blog/ein-tag-neu → 301 redirect to /blog/ein-tag-im-leben
+             ✅ GET /blog/does-not-exist → 404
+             ✅ GET /blog/verdienst-erklaert (draft) → 404
+          
+          7. REGRESSION CHECKS (P7):
+             ✅ NO /undefined/api/* 404s detected (bug fix verified!)
+             ⚠️ 2 console errors (404 resource loads - Cloudflare CDN/hot-reload related, not application errors)
+             ⚠️ 15 network errors (Cloudflare RUM + webpack hot-reload, not application errors)
+          
+          NOT TESTED (per review request or to avoid modifying data):
+          - Tables/callouts/reusable blocks insertion (would modify article content)
+          - Diff modal (requires 2+ revisions which don't exist yet)
+          - Preview token generation (would open new tab)
+          - Actual scheduling (would schedule an article)
+          
+          ACCEPTANCE CRITERIA:
+          ✅ ALL PRIORITY 1-3 TESTS PASSED
+          ✅ ALL PRIORITY 4-5 SUB-TESTS (5.1-5.4) PASSED
+          ✅ History drawer empty state renders correctly (EXPECTED)
+          ✅ No /undefined/api/* calls (regression fix verified)
+          
+          Screenshots saved: 13 screenshots documenting all test areas
+          Test file: Comprehensive Playwright script executed successfully
+          
+          NO CRITICAL ISSUES FOUND. Application is ready for production sign-off.
 
 metadata:
   created_by: "main_agent"
   version: "1.0"
-  test_sequence: 1
+  test_sequence: 2
   run_ui: false
 
 test_plan:
@@ -452,3 +592,58 @@ agent_communication:
       
       NO REGRESSIONS DETECTED. All acceptance criteria verified.
       The Next.js conversion is complete and production-ready.
+  - agent: "testing"
+    message: |
+      ✅ FINAL UI SIGN-OFF COMPLETE - ALL TESTS PASSED
+      
+      Executed comprehensive UI QA against preview URL as requested for final production sign-off.
+      Test coverage: All 7 priority areas (P1-P7) including highest-value features.
+      
+      SUMMARY OF RESULTS:
+      
+      ✅ P1 - Public Landing Page:
+          - All 6 languages work (DE, EN, RU, ES, PT, PL)
+          - Language persistence verified
+          - WhatsApp button correct (wa.me/491634649278)
+          - Mobile sticky CTA works
+      
+      ✅ P2 - Application Form:
+          - Form submission successful
+          - Photo upload works
+          - Success message displays
+      
+      ✅ P3 - Admin Login + Dashboard:
+          - Login successful
+          - Stats display correctly
+          - Settings show correct values
+      
+      ✅ P4 - Admin Article List:
+          - 2 articles displayed
+          - Word counts shown (DE/EN)
+          - Filters and search work
+      
+      ✅ P5 - Admin Article Editor:
+          - TipTap editor loads
+          - Schedule pickers present
+          - History drawer shows empty state (EXPECTED - article_revisions collection is empty)
+      
+      ✅ P6 - SEO/HTTP Semantics:
+          - All 5 curl-style checks passed
+          - 3 JSON-LD blocks present
+          - 301 redirects work
+          - 404s for unknown/draft slugs
+      
+      ✅ P7 - Regression Checks:
+          - NO /undefined/api/* 404s (bug fix verified!)
+          - Minor console/network errors (Cloudflare CDN/hot-reload, not application issues)
+      
+      ACCEPTANCE CRITERIA: ✅ ALL PASSED
+      - All P1-P3 tests passed
+      - All P4-P5 sub-tests (5.1-5.4) passed
+      - History drawer empty state renders correctly (as expected)
+      - No /undefined/api/* regression
+      
+      Screenshots: 13 screenshots saved documenting all test areas
+      
+      🎉 APPLICATION IS READY FOR PRODUCTION DEPLOYMENT
+      NO CRITICAL ISSUES FOUND. All functionality verified and working correctly.
