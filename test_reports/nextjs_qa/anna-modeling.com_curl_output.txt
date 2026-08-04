@@ -1,0 +1,377 @@
+============================================================================
+  ANNA MODELING — anna-modeling.com PRODUCTION QA (raw curl)
+  Base URL: https://anna-modeling.com
+  Timestamp: 2026-08-04T16:07:36Z
+============================================================================
+
+----------------------------------------------------------------------------
+  1) GET /                                                       → expect 200 (landing)
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:36 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0e468fba162-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: s-maxage=31536000
+x-content-type-options: nosniff
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+server: cloudflare
+set-cookie: __emg_vid=1c1e1720-0792-4264-8e52-d0a636896d9b; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=2651a983-d1e0-4c30-98e5-ce64a37e18cc; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+
+----------------------------------------------------------------------------
+  2) GET /blog                                                   → expect 200 (SSR list DE)
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/blog"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:37 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0e71ddaeaca-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=3828ad14-7809-4dc9-a559-59d7678c085c; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=a4832ebb-242e-44b4-9124-66997865b978; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  3) GET /en/blog                                                → expect 200 (SSR list EN)
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/en/blog"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:37 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0e91ec6ace0-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=14017fe7-bb6e-4f89-9ad5-28e537caad91; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=d16a5a1b-8b2d-4ad9-9105-3503e2a78187; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  4) GET /blog/ein-tag-im-leben                                  → expect 200 (real DE article)
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/blog/ein-tag-im-leben"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:37 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0eb7b52226e-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=92b0e89a-5366-4b1a-9abc-c53bf58ee72c; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=6e1691db-9f45-4b8b-acd5-d2ab50198a75; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  5) GET /en/blog/a-day-in-the-life                              → expect 200 (real EN article)
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/en/blog/a-day-in-the-life"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:38 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0edff223215-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=b45c0d19-ada1-42af-9118-45037e3b3c69; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=26b9319d-c7b3-4a4b-ac4b-e858b17fb659; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  6) GET /blog/ein-tag-neu (migrated 301)                        → expect 301 → absolute https://anna-modeling.com/...
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/blog/ein-tag-neu"
+
+HTTP/2 301 
+date: Tue, 04 Aug 2026 16:07:38 GMT
+content-length: 0
+location: https://anna-modeling.com/blog/ein-tag-im-leben
+cf-ray: a25ed0efec3745d7-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  7) GET /blog/does-not-exist                                    → expect 404
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/blog/does-not-exist"
+
+HTTP/2 404 
+date: Tue, 04 Aug 2026 16:07:38 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0f1ffe2b031-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=a2e18928-5f55-4eef-8b26-1474626f9689; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=7edf05f4-8f1f-459d-b74d-bfa6d3186b1a; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  8) GET /blog/qa-draft-slug                                     → expect 404
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/blog/qa-draft-slug"
+
+HTTP/2 404 
+date: Tue, 04 Aug 2026 16:07:39 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0f3ddcba69c-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=8c88ee56-1999-4d7b-8f6c-f9757089f50d; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=3496080d-1010-4427-b510-d0769fdaf1a0; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  9) GET /blog/qa-draft-slug?preview=INVALID.TOKEN               → expect 401
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/blog/qa-draft-slug?preview=INVALID.TOKEN"
+
+HTTP/2 401 
+date: Tue, 04 Aug 2026 16:07:39 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0f54b3f61b4-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=599f97d9-d3a3-4713-b870-0fc4543215db; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=5a965dfb-1c9f-466c-a107-496e991bc4ea; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  10) GET /sitemap.xml                                            → expect 200 xml
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/sitemap.xml"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:39 GMT
+content-type: application/xml
+cf-ray: a25ed0f6aa5f1e79-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  11) GET /robots.txt                                             → expect 200 text/plain
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/robots.txt"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:39 GMT
+content-type: text/plain
+cf-ray: a25ed0f82f442b19-ORD
+cf-cache-status: MISS
+access-control-allow-origin: *
+cache-control: public, max-age=60
+expires: Tue, 04 Aug 2026 16:08:39 GMT
+last-modified: Tue, 04 Aug 2026 16:07:39 GMT
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+referrer-policy: strict-origin-when-cross-origin
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+x-content-type-options: nosniff
+
+
+----------------------------------------------------------------------------
+  12) GET /Landing (URL-shape leak check)                         → expect 404
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/Landing"
+
+HTTP/2 404 
+date: Tue, 04 Aug 2026 16:07:40 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0f9ea066203-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+x-content-type-options: nosniff
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+server: cloudflare
+set-cookie: __emg_vid=bbd4cf28-17b2-4099-8d3b-236616ccc68f; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=6cf7c701-acf8-469b-9021-76918970f91e; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+
+----------------------------------------------------------------------------
+  13) GET /admin/login                                            → expect 200
+----------------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-modeling.com/admin/login"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 16:07:40 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25ed0fb88421159-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: s-maxage=31536000
+x-content-type-options: nosniff
+strict-transport-security: max-age=63072000; includeSubDomains; preload
+server: cloudflare
+set-cookie: __emg_vid=fd75fd81-15b3-46ec-ae4f-4a1e807188a4; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=5bef9663-300c-430a-af81-1995be8978eb; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+
+===== SSR HTML tag audit on /blog/ein-tag-im-leben =====
+  <title>Ein Tag im Leben                       → 1
+  name="description"                            → 1
+  rel="canonical"                               → 1
+  anna-modeling.com/blog/ein-tag-im-leben       → 6
+  hreflang="de"                                 → 1
+  hreflang="en"                                 → 1
+  hreflang="x-default"                          → 1
+  name="robots"                                 → 1
+  og:type                                       → 1
+  og:title                                      → 1
+  og:url                                        → 1
+  twitter:card                                  → 1
+  article:published_time                        → 1
+  "@type":"BlogPosting"                         → 1
+  "@type":"BreadcrumbList"                      → 1
+  "@type":"FAQPage"                             → 1
+  <h1>                                          → 1
+  <h2                                           → 2
+  faq-item                                      → 2
+  Sicherheit zuerst                             → 1
+  Wie viele Stunden                             → 2
+  <table>                                       → 0
+  callout callout-info                          → 0
+
+===== Canonical URL scrape (must be https://anna-modeling.com/...) =====
+rel="canonical" href="https://anna-modeling.com/blog/ein-tag-im-leben"
+hreflang="de" href="https://anna-modeling.com/blog/ein-tag-im-leben"
+hreflang="en" href="https://anna-modeling.com/en/blog/a-day-in-the-life"
+hreflang="x-default" href="https://anna-modeling.com/blog/ein-tag-im-leben"
+"@id":"https://anna-modeling.com/blog/ein-tag-im-leben"
+
+===== Sitemap.xml — check <loc> uses anna-modeling.com =====
+<loc>https://anna-modeling.com/</loc>
+<loc>https://anna-modeling.com/blog</loc>
+<loc>https://anna-modeling.com/en/blog</loc>
+<loc>https://anna-modeling.com/blog/der-weg-in-die-anna-modeling-welt</loc>
+<loc>https://anna-modeling.com/en/blog/your-path-into-the-anna-modeling-world</loc>
+<loc>https://anna-modeling.com/blog/ein-tag-im-leben</loc>
+
+===== Robots.txt — verify Sitemap: line =====
+Allow: /
+Disallow: /admin
+Disallow: /blog/preview
+Sitemap: https://anna-modeling.com/sitemap.xml
