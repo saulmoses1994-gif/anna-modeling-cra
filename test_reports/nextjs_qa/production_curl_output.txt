@@ -1,0 +1,383 @@
+======================================================================
+  ANNA MODELING — PRODUCTION QA (raw curl)
+  Base URL: https://anna-full-stack.emergent.host
+  Timestamp: 2026-08-04T15:42:32Z
+======================================================================
+
+===== A. Production DB inventory =====
+$ curl -s "https://anna-full-stack.emergent.host/api/blog/list?lang=de" | jq '.[] | .id + " | " + .de.slug + " | status=" + .status'
+2 DE published article(s):
+  id=qa-published-1                          de.slug=der-weg-in-die-anna-modeling-welt         status=published
+  id=7b4796b8-bcd0-4dcf-8109-8b695c857358    de.slug=ein-tag-im-leben                          status=published
+
+
+----------------------------------------------------------------------
+  1) /blog                                                → expect 200
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:33 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac3039079a31-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=815b297e-b2eb-4bc1-9099-7ea1a4dd3731; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=aeb0911c-c6d3-4c6e-ac44-a61ff51ec1ce; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  2) /en/blog                                             → expect 200
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/en/blog"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:33 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac322a26aca8-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=c3befbd1-00dc-49cf-bae1-314934f719e8; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=d76961cb-68ec-4468-a24f-2942eeaae3ae; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  3) /blog/der-weg-in-die-anna-modeling-welt (QA seed)    → expect 200
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog/der-weg-in-die-anna-modeling-welt"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:33 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac33afc9540f-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=164531fc-0beb-4313-b847-a55f1210a114; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=24cdca8e-ac57-41a2-a9ca-7d37c334b0cc; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  4) /blog/ein-tag-im-leben (REAL migrated data)          → expect 200 IF migrated, else 404
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog/ein-tag-im-leben"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:34 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac355f54ead2-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=ee6995af-da4f-4d16-b0b0-3d068e6a7e52; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=f1fe6e6c-fac4-4b72-ada1-8cf88391e49e; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  5) /en/blog/a-day-in-the-life (REAL migrated data)      → expect 200 IF migrated, else 404
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/en/blog/a-day-in-the-life"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:34 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac370ef52b19-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=cb0499a5-e434-4144-b132-0436fa77bfb5; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=febc44d8-0a56-41b6-966d-3c0058516084; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  6) /blog/alter-pfad (QA seed 301)                       → expect 301
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog/alter-pfad"
+
+HTTP/2 301 
+date: Tue, 04 Aug 2026 15:42:34 GMT
+content-length: 0
+location: https://anna-full-stack.emergent.host/blog/der-weg-in-die-anna-modeling-welt
+cf-ray: a25eac387c1c61e4-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  7) /blog/ein-tag-neu (REAL migrated 301)                → expect 301 IF migrated, else 404
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog/ein-tag-neu"
+
+HTTP/2 301 
+date: Tue, 04 Aug 2026 15:42:34 GMT
+content-length: 0
+location: https://anna-full-stack.emergent.host/blog/ein-tag-im-leben
+cf-ray: a25eac3ace8bab95-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  8) /blog/does-not-exist                                 → expect 404
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog/does-not-exist"
+
+HTTP/2 404 
+date: Tue, 04 Aug 2026 15:42:35 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac3c2c6c7d78-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=765fbdea-26cf-4a1a-8d48-07ed7bd218dd; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=f63afcae-c95d-4ba7-8703-3888f91b8be9; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  9) /blog/qa-draft-slug (draft, no token)                → expect 404
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog/qa-draft-slug"
+
+HTTP/2 404 
+date: Tue, 04 Aug 2026 15:42:35 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac3e5c2feadb-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=70afc1e5-f5bd-496b-a230-c38592685b46; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=93b33111-12b3-43c8-88fd-ac2ebfe4f8c2; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  10) /blog/qa-draft-slug?preview=INVALID                  → expect 401
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/blog/qa-draft-slug?preview=INVALID.TOKEN"
+
+HTTP/2 401 
+date: Tue, 04 Aug 2026 15:42:35 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac3fcad6d539-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+set-cookie: __emg_vid=d1f6a522-5c90-449e-afac-95e5bdab934c; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=cc8874e2-ea12-4f7b-8125-f8c24c684377; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  11) /sitemap.xml                                          → expect 200 application/xml
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/sitemap.xml"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:35 GMT
+content-type: application/xml
+cf-ray: a25eac411ecfe80c-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  12) /robots.txt                                           → expect 200 text/plain
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/robots.txt"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:36 GMT
+content-type: text/plain
+cf-ray: a25eac431b86eaf4-ORD
+cf-cache-status: MISS
+access-control-allow-origin: *
+cache-control: public, max-age=14400
+expires: Tue, 04 Aug 2026 19:42:36 GMT
+last-modified: Tue, 04 Aug 2026 15:42:36 GMT
+server: cloudflare
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+
+
+----------------------------------------------------------------------
+  13) /Landing (URL-shape leak check)                       → expect 404
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/Landing"
+
+HTTP/2 404 
+date: Tue, 04 Aug 2026 15:42:36 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac44e8139aed-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+x-powered-by: Next.js
+x-nextjs-stale-time: 300
+server: cloudflare
+set-cookie: __emg_vid=ff9e0493-407c-4e58-bbf7-eee7e45b8e45; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=ae2a83b3-e47e-4a0d-8cba-d54f8fd1ca5f; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+etag: W/"ssw8g6alde5bv"
+
+
+----------------------------------------------------------------------
+  14) /AdminDashboard (URL-shape leak check)                → expect 404
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/AdminDashboard"
+
+HTTP/2 404 
+date: Tue, 04 Aug 2026 15:42:36 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac464d127d78-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: private, no-cache, no-store, max-age=0, must-revalidate
+x-powered-by: Next.js
+x-nextjs-stale-time: 300
+server: cloudflare
+set-cookie: __emg_vid=317f8eff-57ef-420d-affa-5a45d11f15b3; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=a38e9083-d1b7-410f-a138-3149c4fe3030; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+etag: W/"ssw8g6alde5bv"
+
+
+----------------------------------------------------------------------
+  15) /admin/login                                          → expect 200
+----------------------------------------------------------------------
+$ curl -sS -D - -o /dev/null  "https://anna-full-stack.emergent.host/admin/login"
+
+HTTP/2 200 
+date: Tue, 04 Aug 2026 15:42:36 GMT
+content-type: text/html; charset=utf-8
+cf-ray: a25eac47cf795da7-ORD
+cf-cache-status: DYNAMIC
+access-control-allow-origin: *
+cache-control: s-maxage=31536000
+x-powered-by: Next.js
+x-nextjs-stale-time: 300
+server: cloudflare
+set-cookie: __emg_vid=46d51163-7093-4eae-a0b7-55834344b6ef; Max-Age=31536000; Path=/; HttpOnly; Secure; SameSite=Lax
+set-cookie: __emg_sid=a4d1f862-1033-41d8-bbae-2817ec53e1de; Max-Age=1800; Path=/; HttpOnly; Secure; SameSite=Lax
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+via: 1.1 google
+access-control-allow-headers: *
+access-control-allow-methods: GET, POST, PUT, DELETE, OPTIONS
+content-security-policy: frame-ancestors *;
+x-frame-options: ALLOWALL
+x-nextjs-cache: HIT
+x-nextjs-prerender: 1
+x-nextjs-prerender: 1
+etag: W/"gxov3wypwj75e"
+
+
+===== B. SSR HTML tag audit on the article that IS available (QA seed) =====
+  <title>                                       → 1
+  name="description"                            → 1
+  rel="canonical"                               → 1
+  hreflang="de"                                 → 1
+  hreflang="en"                                 → 1
+  hreflang="x-default"                          → 1
+  name="robots"                                 → 1
+  og:type                                       → 1
+  og:title                                      → 1
+  og:image                                      → 2
+  twitter:card                                  → 1
+  article:published_time                        → 1
+  "@type":"BlogPosting"                         → 1
+  "@type":"BreadcrumbList"                      → 1
+  "@type":"FAQPage"                             → 1
+  <h1>                                          → 1
+  <h2                                           → 2
+  <figure class="cover"                         → 1
+  faq-item                                      → 2
+  callout callout-info                          → 1
+  <table>                                       → 1

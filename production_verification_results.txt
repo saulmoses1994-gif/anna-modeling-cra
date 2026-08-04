@@ -1,0 +1,174 @@
+
+================================================================================
+[94mFINAL PRODUCTION VERIFICATION TEST SUITE[0m
+Base URL: https://anna-full-stack.emergent.host
+Testing the EXACT 18 items from the review request
+================================================================================
+
+[94mTest 1: GET /blog[0m
+  HTTP Status: 200
+  Content-Type: text/html; charset=utf-8
+  [92m✅ PASS[0m
+
+[94mTest 2: GET /en/blog[0m
+  HTTP Status: 200
+  Content-Type: text/html; charset=utf-8
+  [92m✅ PASS[0m
+
+[94mTest 3: GET /blog/ein-tag-im-leben (Full SEO audit)[0m
+  HTTP Status: 200
+  Content-Type: text/html; charset=utf-8
+
+  [93mTag Audit:[0m
+    [92m✓[0m <title>: 1
+    [92m✓[0m <meta name="description": 1
+    [92m✓[0m <link rel="canonical": 1
+    [92m✓[0m hreflang="de": 1
+    [92m✓[0m hreflang="en": 1
+    [92m✓[0m hreflang="x-default": 1
+    [92m✓[0m <meta name="robots": 1
+    [92m✓[0m og:type: 1
+    [92m✓[0m og:title: 1
+    [92m✓[0m og:description: 1
+    [92m✓[0m og:image: 1
+    [92m✓[0m og:url: 1
+    [92m✓[0m twitter:card: 1
+    [92m✓[0m article:published_time: 1
+    [92m✓[0m article:author: 1
+    [92m✓[0m <h1>: 1
+    [92m✓[0m <h2>: 2
+    [91m✗[0m <figure class="cover": 0 (expected: 1)
+    [91m✗[0m alt=: 0 (expected: 1)
+    [92m✓[0m <details class="faq-item": 2
+    [92m✓[0m "@type":"BlogPosting": 1
+    [92m✓[0m "@type":"BreadcrumbList": 1
+    [92m✓[0m "@type":"FAQPage": 1
+
+  [91m❌ FAIL - Missing tags: <figure class="cover", alt=[0m
+  [93mNOTE: Production data shows cover_image=null for this article[0m
+
+[94mTest 4: GET /en/blog/a-day-in-the-life (Full SEO audit)[0m
+  HTTP Status: 200
+  Content-Type: text/html; charset=utf-8
+
+  [93mTag Audit:[0m
+    [92m✓[0m <title>: 1
+    [92m✓[0m <meta name="description": 1
+    [92m✓[0m <link rel="canonical": 1
+    [92m✓[0m hreflang="de": 1
+    [92m✓[0m hreflang="en": 1
+    [92m✓[0m hreflang="x-default": 1
+    [92m✓[0m <meta name="robots": 1
+    [92m✓[0m og:type: 1
+    [92m✓[0m og:title: 1
+    [92m✓[0m og:description: 1
+    [92m✓[0m og:image: 1
+    [92m✓[0m og:url: 1
+    [92m✓[0m twitter:card: 1
+    [92m✓[0m article:published_time: 1
+    [92m✓[0m article:author: 1
+    [92m✓[0m <h1>: 1
+    [92m✓[0m <h2>: 2
+    [91m✗[0m <figure class="cover": 0 (expected: 1)
+    [91m✗[0m alt=: 0 (expected: 1)
+    [92m✓[0m <details class="faq-item": 2
+    [92m✓[0m "@type":"BlogPosting": 1
+    [92m✓[0m "@type":"BreadcrumbList": 1
+    [92m✓[0m "@type":"FAQPage": 1
+
+  [91m❌ FAIL - Missing tags: <figure class="cover", alt=[0m
+  [93mNOTE: Production data shows cover_image=null for this article[0m
+
+[94mTest 5: GET /blog/ein-tag-neu (301 redirect)[0m
+  HTTP Status: 301
+  Location: https://anna-full-stack.emergent.host/blog/ein-tag-im-leben
+  [92m✅ PASS - Single hop 301 to absolute URL[0m
+
+[94mTest 6: GET /blog/does-not-exist[0m
+  HTTP Status: 404
+  Content-Type: text/html; charset=utf-8
+  [92m✅ PASS[0m
+
+[94mTest 7: GET /blog/qa-draft-slug[0m
+  HTTP Status: 404
+  Content-Type: text/html; charset=utf-8
+  [92m✅ PASS[0m
+
+[94mTest 8: GET /blog/qa-draft-slug?preview=INVALID.TOKEN.HERE[0m
+  HTTP Status: 401
+  Content-Type: text/html; charset=utf-8
+  [92m✅ PASS[0m
+
+[94mTest 9: GET /sitemap.xml[0m
+  HTTP Status: 200
+  Content-Type: application/xml
+  [92m✅ PASS[0m
+
+[94mTest 10: GET /robots.txt[0m
+  HTTP Status: 200
+  Content-Type: text/plain
+    Disallow: /admin - ✓
+    Disallow: /blog/preview - ✓
+    Sitemap: - ✓
+  [92m✅ PASS[0m
+
+[94mTests 11-13: URL Shape Checks[0m
+  [92m✓[0m /Landing → 404
+  [92m✓[0m /AdminDashboard → 404
+  [92m✓[0m /BlogList → 404
+  [92m✓[0m /BlogArticle → 404
+  [92m✓[0m /AdminLogin → 404
+  [92m✓[0m /AdminArticleEditor → 404
+  [92m✓[0m /AdminArticleList → 404
+  [92m✅ PASS[0m
+
+[94mTests 14-18: Preview Flow[0m
+
+  Step 14: POST /api/auth/login
+    [92m✓[0m JWT obtained
+
+  Step 15: POST /api/admin/blog/preview-token/qa-draft-1
+    [92m✓[0m Preview token obtained
+
+  Step 16: GET /blog/qa-draft-slug?preview={token}
+    [92m✓[0m Draft accessible (status 200, banner: True)
+
+  Step 17: POST /api/admin/blog/preview-token/qa-draft-1/revoke
+    [92m✓[0m Token revoked
+
+  Step 18: GET /blog/qa-draft-slug?preview={revoked_token}
+    [92m✓[0m Revoked token rejected (401)
+  [92m✅ PASS[0m
+
+================================================================================
+[94mPASS/FAIL SUMMARY[0m
+================================================================================
+[92m✅ PASS[0m - Test 1
+[92m✅ PASS[0m - Test 2
+[91m❌ FAIL[0m - Test 3
+[91m❌ FAIL[0m - Test 4
+[92m✅ PASS[0m - Test 5
+[92m✅ PASS[0m - Test 6
+[92m✅ PASS[0m - Test 7
+[92m✅ PASS[0m - Test 8
+[92m✅ PASS[0m - Test 9
+[92m✅ PASS[0m - Test 10
+[92m✅ PASS[0m - Tests 11-13
+[92m✅ PASS[0m - Tests 14-18
+
+[94mTotal: 10/12 tests passed[0m
+
+================================================================================
+[91mFAILED TEST DETAILS[0m
+================================================================================
+
+[93mTest 3:[0m
+  Command: curl -s https://anna-full-stack.emergent.host/blog/ein-tag-im-leben
+  Details: Missing: <figure class="cover", alt=. Production data has cover_image=null
+
+[93mTest 4:[0m
+  Command: curl -s https://anna-full-stack.emergent.host/en/blog/a-day-in-the-life
+  Details: Missing: <figure class="cover", alt=. Production data has cover_image=null
+
+[91m⚠️  SOME TESTS FAILED[0m
+
