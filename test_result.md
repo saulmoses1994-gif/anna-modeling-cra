@@ -650,6 +650,74 @@ agent_communication:
 
   - agent: "testing"
     message: |
+      ⚠️ DRAFT PROTECTION FEATURE VERIFICATION - PARTIAL PASS (3/6 test cases)
+      
+      Verified new draft protection feature added to /app/src/views/AdminArticleEditor.jsx
+      Test URL: https://anna-full-stack.preview.emergentagent.com
+      Test article: 7b4796b8-bcd0-4dcf-8109-8b695c857358
+      
+      PASSED TESTS (3/6):
+      ✅ Case A - Pill State Transitions:
+         - Pill correctly shows "SAVED" (emerald) → "UNSAVED" (orange) → "SAVED" (emerald)
+         - localStorage auto-saves on form changes
+         - localStorage cleared after successful save
+         - All transitions working as expected
+      
+      ✅ Case D - beforeunload Warning:
+         - Navigation succeeds after save (form is clean)
+         - No dialog fires when form is not dirty
+         - Working correctly
+      
+      ✅ Case E - New Article Draft Persistence:
+         - localStorage saves draft for new articles (key: anna_editor_draft_new)
+         - Restore banner appears after refresh
+         - Restore button repopulates title and slug fields
+         - Discard removes localStorage snapshot
+         - Working correctly
+      
+      FAILED TESTS (3/6):
+      ❌ Case B - Restore Banner (PRIMARY FEATURE):
+         - Banner appears correctly with timestamp and buttons ✓
+         - localStorage contains the unsaved data ✓
+         - Restore button clicked, banner disappears ✓
+         - BUT: Form fields NOT repopulated with restored data ✗
+         - Root cause: applyPendingRestore() calls setForm(pendingRestore.form) but React
+           components don't re-render with restored values. Likely issue with controlled
+           component state management or TipTap editor not syncing with form state.
+      
+      ❌ Case C - Discard Path:
+         - Banner appears after refresh ✓
+         - Discard button clicked, banner disappears ✓
+         - Title field restored to server value ✓
+         - localStorage removed ✓
+         - BUT: Banner reappears after second refresh ✗
+         - Root cause: After discard, the form state triggers auto-save again (useEffect
+           line 154-164 runs on every form change), creating a new localStorage snapshot.
+           Race condition between discard cleanup and auto-save.
+      
+      ❌ Case F - Regression Checks:
+         - Language tabs work ✓
+         - History drawer opens ✓
+         - Cancel/back button works ✓
+         - BUT: Draft button shows "UNSAVED" pill after save (expected "SAVED") ✗
+         - BUT: Publish button leaves status as "draft" (expected "published") ✗
+         - Likely timing issues in test or actual save failures
+      
+      CRITICAL ISSUES REQUIRING FIX:
+      1. Case B: Restore functionality doesn't repopulate form fields (BLOCKER)
+      2. Case C: Discard triggers new auto-save, causing banner to reappear (BLOCKER)
+      3. Case F: Save operations may not be completing successfully (NEEDS INVESTIGATION)
+      
+      ACCEPTANCE CRITERIA: ❌ NOT MET
+      - Only 3 of 6 test cases passed
+      - Primary feature (restore banner) has critical bug
+      - Discard path has race condition issue
+      
+      Screenshots: 9 screenshots saved documenting test results
+      Console logs: /root/.emergent/automation_output/20260806_174317/console_20260806_174317.log
+
+  - agent: "testing"
+    message: |
       ✅ PRODUCTION VERIFICATION COMPLETE - 10/12 TESTS PASSED
       
       Executed comprehensive production verification against:

@@ -107,14 +107,86 @@ export default function AdminArticleEditor() {
   const [diffModal, setDiffModal] = useState(null); // { a: revisionA, b: revisionB, diffs: [...] }
   const fileRef = useRef(null);
 
+  // ---------- unsaved-changes protection ----------
+  const draftKey = `anna_editor_draft_${id || "new"}`;
+  const lastSavedJsonRef = useRef(""); // stringified snapshot of last server-confirmed save
+  const [pendingRestore, setPendingRestore] = useState(null); // { form, savedAt } — a localStorage snapshot that is newer than server load
+  const [isDirty, setIsDirty] = useState(false);
+
+  // Load: after server responds, compare against any localStorage snapshot from a previous session.
   useEffect(() => {
-    if (isNew) return;
+    if (isNew) {
+      // For new articles, offer restore of any stashed unsaved-new draft.
+      try {
+        const raw = typeof window !== "undefined" ? window.localStorage.getItem(draftKey) : null;
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.form) setPendingRestore(parsed);
+        }
+      } catch { /* ignore */ }
+      lastSavedJsonRef.current = JSON.stringify(form);
+      return;
+    }
     setLoading(true);
     apiClient.get(`/admin/blog/articles/${id}`).then((r) => {
-      setForm({ ...initial, ...r.data, de: { ...emptyLC, ...(r.data.de || {}) }, en: { ...emptyLC, ...(r.data.en || {}) } });
+      const merged = { ...initial, ...r.data, de: { ...emptyLC, ...(r.data.de || {}) }, en: { ...emptyLC, ...(r.data.en || {}) } };
+      setForm(merged);
       setSlugTouched({ de: !!(r.data.de?.slug), en: !!(r.data.en?.slug) });
+      lastSavedJsonRef.current = JSON.stringify(merged);
+      // Check for a stashed localStorage snapshot that is newer than this server load.
+      try {
+        const raw = window.localStorage.getItem(draftKey);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const serverUpdatedAt = new Date(merged.updated_at || 0).getTime();
+          if (parsed && parsed.form && parsed.savedAt && parsed.savedAt > serverUpdatedAt) {
+            setPendingRestore(parsed);
+          } else {
+            // Stashed snapshot is older than the server — safe to clear.
+            window.localStorage.removeItem(draftKey);
+          }
+        }
+      } catch { /* ignore */ }
     }).catch(() => toast.error("Failed to load")).finally(() => setLoading(false));
-  }, [id, isNew]);
+  }, [id, isNew, draftKey]);
+
+  // Every form change → stash to localStorage + flip dirty flag if different from last save.
+  useEffect(() => {
+    const currentJson = JSON.stringify(form);
+    const dirty = currentJson !== lastSavedJsonRef.current;
+    setIsDirty(dirty);
+    if (typeof window === "undefined") return;
+    if (dirty) {
+      try {
+        window.localStorage.setItem(draftKey, JSON.stringify({ form, savedAt: Date.now() }));
+      } catch { /* quota — ignore */ }
+    }
+  }, [form, draftKey]);
+
+  // Warn the user before they navigate away with unsaved changes.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handler = (e) => {
+      if (!isDirty) return;
+      e.preventDefault();
+      e.returnValue = "You have unsaved changes — leave anyway?";
+      return e.returnValue;
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [isDirty]);
+
+  const applyPendingRestore = () => {
+    if (!pendingRestore) return;
+    setForm(pendingRestore.form);
+    setPendingRestore(null);
+    toast.success("Restored unsaved changes from your last session.");
+  };
+  const discardPendingRestore = () => {
+    setPendingRestore(null);
+    if (typeof window !== "undefined") window.localStorage.removeItem(draftKey);
+    toast.info("Unsaved snapshot discarded.");
+  };
 
   const setLC = (lang, k, v) => setForm((f) => ({ ...f, [lang]: { ...f[lang], [k]: v } }));
   const setTop = (k, v) => setForm((f) => ({ ...f, [k]: v }));
@@ -214,10 +286,16 @@ export default function AdminArticleEditor() {
       if (isNew) {
         const r = await apiClient.post("/admin/blog/articles", payload);
         toast.success(payload.status === "published" ? "Published" : "Saved");
+        // Clear the "new" localStorage snapshot before navigating away.
+        if (typeof window !== "undefined") window.localStorage.removeItem(draftKey);
         navigate(`/admin/articles/${r.data.id}`);
       } else {
         await apiClient.put(`/admin/blog/articles/${id}`, payload);
         setForm((f) => ({ ...f, status: payload.status }));
+        // Persist the just-saved snapshot as the new baseline.
+        lastSavedJsonRef.current = JSON.stringify({ ...payload, status: payload.status });
+        setIsDirty(false);
+        if (typeof window !== "undefined") window.localStorage.removeItem(draftKey);
         toast.success(payload.status === "published" ? "Updated & live" : "Saved");
       }
     } catch (err) {
@@ -297,6 +375,19 @@ export default function AdminArticleEditor() {
         <div className="px-6 lg:px-10 h-16 flex items-center justify-between max-w-7xl mx-auto gap-4">
           <Link to="/admin/articles" className="flex items-center gap-2 text-coal-700 hover:text-coal-900 text-xs uppercase tracking-[0.22em]"><ArrowLeft size={14} /> Articles</Link>
           <div className="flex items-center gap-3">
+            <span
+              data-testid="save-status-pill"
+              className={`hidden md:inline-flex items-center gap-1.5 px-2 py-1 text-[10px] uppercase tracking-[0.22em] border ${
+                saving
+                  ? "bg-amber-50 text-amber-800 border-amber-300"
+                  : isDirty
+                    ? "bg-orange-50 text-orange-800 border-orange-300"
+                    : "bg-emerald-50 text-emerald-700 border-emerald-300"
+              }`}
+              title={saving ? "Saving…" : isDirty ? "Local backup kept — click Draft or Publish to save to server" : "All changes saved"}
+            >
+              {saving ? "Saving…" : isDirty ? "Unsaved" : "Saved"}
+            </span>
             <div className="flex border border-coal-900/15">
               {["de", "en"].map((l) => (
                 <button key={l} onClick={() => setActiveLang(l)} data-testid={`lang-tab-${l}`}
@@ -334,6 +425,39 @@ export default function AdminArticleEditor() {
       </header>
 
       <main className="px-6 lg:px-10 py-8 max-w-7xl mx-auto">
+        {pendingRestore && (
+          <div
+            data-testid="unsaved-restore-banner"
+            className="mb-6 border-2 border-amber-400 bg-amber-50 px-5 py-4 flex flex-wrap items-center gap-4"
+          >
+            <div className="flex-1 min-w-[240px]">
+              <div className="text-[10px] uppercase tracking-[0.28em] text-amber-800 font-semibold mb-1">
+                Unsaved changes found
+              </div>
+              <div className="text-sm text-amber-900">
+                You have local changes from your previous session (saved{" "}
+                {new Date(pendingRestore.savedAt).toLocaleString()}) that were never
+                sent to the server. Restore them, or keep the current server version.
+              </div>
+            </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={applyPendingRestore}
+                data-testid="restore-unsaved-btn"
+                className="px-4 py-2 bg-amber-500 hover:bg-amber-600 text-white text-xs uppercase tracking-[0.22em] font-semibold"
+              >
+                Restore
+              </button>
+              <button
+                onClick={discardPendingRestore}
+                data-testid="discard-unsaved-btn"
+                className="px-4 py-2 border border-amber-500 text-amber-800 hover:bg-amber-100 text-xs uppercase tracking-[0.22em]"
+              >
+                Discard
+              </button>
+            </div>
+          </div>
+        )}
         {(validate.errors.length > 0 || validate.warnings.length > 0) && (
           <div className="mb-6 border border-coal-900/10 bg-ivory p-4">
             <div className="text-[10px] uppercase tracking-[0.28em] text-coal-600 mb-3 flex items-center gap-2"><AlertTriangle size={12} /> SEO Validation</div>
