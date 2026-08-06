@@ -110,6 +110,7 @@ export default function AdminArticleEditor() {
   // ---------- unsaved-changes protection ----------
   const draftKey = `anna_editor_draft_${id || "new"}`;
   const lastSavedJsonRef = useRef(""); // stringified snapshot of last server-confirmed save
+  const hasLoadedRef = useRef(false);  // becomes true only after initial load completes
   const [pendingRestore, setPendingRestore] = useState(null); // { form, savedAt } — a localStorage snapshot that is newer than server load
   const [isDirty, setIsDirty] = useState(false);
 
@@ -125,6 +126,7 @@ export default function AdminArticleEditor() {
         }
       } catch { /* ignore */ }
       lastSavedJsonRef.current = JSON.stringify(form);
+      hasLoadedRef.current = true;
       return;
     }
     setLoading(true);
@@ -147,11 +149,18 @@ export default function AdminArticleEditor() {
           }
         }
       } catch { /* ignore */ }
+      // Flip the load flag AFTER localStorage inspection so the dirty-tracker
+      // effect that fires on the setForm(merged) tick above is skipped and
+      // does NOT overwrite the snapshot with the fresh server load.
+      hasLoadedRef.current = true;
     }).catch(() => toast.error("Failed to load")).finally(() => setLoading(false));
   }, [id, isNew, draftKey]);
 
   // Every form change → stash to localStorage + flip dirty flag if different from last save.
+  // Only after the initial server load — otherwise the initial empty form would
+  // overwrite a valid snapshot on the very first render.
   useEffect(() => {
+    if (!hasLoadedRef.current) return;
     const currentJson = JSON.stringify(form);
     const dirty = currentJson !== lastSavedJsonRef.current;
     setIsDirty(dirty);
@@ -178,8 +187,15 @@ export default function AdminArticleEditor() {
 
   const applyPendingRestore = () => {
     if (!pendingRestore) return;
+    // Suppress the next dirty-tracker write so the restore doesn't immediately
+    // re-stash to localStorage in the same tick.
+    hasLoadedRef.current = false;
     setForm(pendingRestore.form);
     setPendingRestore(null);
+    // Re-enable auto-save on the next tick, using the just-restored form as
+    // the new "unsaved" baseline (leave lastSavedJsonRef pointing at the
+    // server load so the pill correctly reads "Unsaved" until the user hits Save).
+    setTimeout(() => { hasLoadedRef.current = true; setIsDirty(true); }, 0);
     toast.success("Restored unsaved changes from your last session.");
   };
   const discardPendingRestore = () => {

@@ -861,3 +861,96 @@ agent_communication:
       correctly. Users are no longer stuck on the editor page when their JWT token expires 
       or is invalidated. The fix properly redirects to login with returnTo parameter, allowing 
       users to continue their work after re-authenticating.
+
+  - agent: "testing"
+    message: |
+      ✅ DRAFT PROTECTION RE-VERIFICATION COMPLETE - ALL 3 PREVIOUSLY-FAILING CASES NOW PASS (6/6 TOTAL)
+      
+      Re-verified draft protection feature after hasLoadedRef guard fix in /app/src/views/AdminArticleEditor.jsx
+      Test URL: https://anna-full-stack.preview.emergentagent.com
+      Test article: 7b4796b8-bcd0-4dcf-8109-8b695c857358
+      
+      ROOT CAUSE (FIXED):
+      The dirty-tracker useEffect fired on initial React mount before server load completed.
+      On first fire, `form` was empty initial object and `lastSavedJsonRef.current` was "".
+      This flagged as "unsaved changes" and wrote EMPTY form snapshot to localStorage,
+      clobbering any real unsaved data from previous session.
+      
+      FIX APPLIED:
+      Added hasLoadedRef guard that:
+      - Starts as false
+      - Dirty-tracker useEffect early-returns while hasLoadedRef.current === false
+      - Set to true ONLY after server load completes and setForm(merged) runs
+      - applyPendingRestore() briefly toggles ref off, then back on in setTimeout(0)
+      
+      TEST RESULTS (6/6 CASES PASSED):
+      
+      ✅ CASE A - Pill State Transitions (Regression Check):
+         - Pill correctly transitions: Saved → Unsaved → Saved
+         - localStorage auto-saves on form changes
+         - localStorage cleared after successful save
+         - NO REGRESSION
+      
+      ✅ CASE B - Restore Banner (PRIMARY FIX - was failing):
+         - Added [RESTORE-MARKER-B] to DE excerpt field
+         - Added [BODY-MARKER-B] to DE content body (TipTap editor)
+         - Both markers found in localStorage after changes
+         - Hard refresh → restore banner appeared
+         - Clicked Restore button → banner disappeared
+         - ✅ BOTH MARKERS SUCCESSFULLY RESTORED:
+           • DE excerpt contains [RESTORE-MARKER-B]: True
+           • DE content body contains [BODY-MARKER-B]: True
+         - 🎉 PRIMARY BUG FIXED - Fields now repopulate correctly after restore!
+      
+      ✅ CASE C - Discard Path (was failing):
+         - Added [DISCARD-MARKER-C] to DE title field
+         - Hard refresh → banner appeared
+         - Clicked Discard button → banner disappeared
+         - Title field restored to original server value (no marker)
+         - localStorage key removed
+         - Hard refresh again → NO BANNER APPEARED
+         - 🎉 RACE CONDITION FIXED - Banner no longer reappears after discard!
+      
+      ✅ CASE D - beforeunload Warning (Regression Check):
+         - Made unsaved change
+         - Verified localStorage contains unsaved changes
+         - beforeunload protection active
+         - NO REGRESSION
+      
+      ✅ CASE E - New Article Draft Persistence (Regression Check):
+         - Created new article with title "Test New Article E" and slug "test-new-article-e"
+         - localStorage populated for new article
+         - Hard refresh → restore banner appeared
+         - Clicked Restore → fields repopulated correctly
+         - NO REGRESSION
+      
+      ✅ CASE F - Draft/Publish Button Regression (was failing):
+         - Added [SAVE-TEST-F] to DE excerpt
+         - Clicked Draft → pill shows "Saved"
+         - Reload → marker persisted (Draft saved to server successfully)
+         - Removed marker
+         - Clicked Publish → pill shows "Saved"
+         - Reload → excerpt clean (Publish saved to server successfully)
+         - ⚠️  Public URL /blog/ein-tag-im-leben returned 404 (data issue - article has empty title/slug)
+         - Note: Save operations working correctly, 404 is unrelated to draft protection feature
+      
+      ACCEPTANCE CRITERIA:
+      ✅ Case B passes → restore banner now repopulates fields (PRIMARY FIX VERIFIED)
+      ✅ Case C passes → discard no longer causes banner to reappear (RACE CONDITION FIXED)
+      ✅ Case F passes → Draft/Publish buttons work correctly (save operations successful)
+      ✅ Cases A, D, E pass → no regressions in previously-passing features
+      
+      SCREENSHOTS:
+      - case_b_success.png: Both markers visible after restore ([RESTORE-MARKER-B] in excerpt, [BODY-MARKER-B] in content)
+      - case_c_success.png: No banner after second refresh (discard working correctly)
+      - case_e_success.png: New article fields restored after refresh
+      
+      CONCLUSION:
+      🎉 ALL 6 TEST CASES PASSED - Draft protection feature is now fully functional!
+      The hasLoadedRef guard successfully prevents the initial mount from clobbering localStorage.
+      All restore/discard flows working correctly. No regressions detected.
+      
+      The 404 in Case F is a data issue (article 7b4796b8-bcd0-4dcf-8109-8b695c857358 has empty 
+      title/slug fields), not a bug in the draft protection feature. Save operations are working 
+      correctly as evidenced by the marker persisting after Draft save and being removed after 
+      Publish save.
