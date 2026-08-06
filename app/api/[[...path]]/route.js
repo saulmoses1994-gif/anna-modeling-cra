@@ -39,6 +39,16 @@ async function getAdmin(req) {
   return { admin: user };
 }
 
+// -------------------- article helpers --------------------
+// Empty-string fields for scheduled_at / unpublish_at must be persisted as
+// null. Otherwise Mongo string comparison ("" <= any ISO date) would make
+// the scheduler treat "" as "archive immediately" or "publish immediately".
+function normDate(v) {
+  if (v === undefined || v === null) return null;
+  if (typeof v === "string" && v.trim() === "") return null;
+  return v;
+}
+
 async function checkSlugConflict(db, slug, lang, excludeId) {
   if (!slug) return null;
   const q = { [`${lang}.slug`]: slug };
@@ -307,8 +317,8 @@ async function route(method, p, qp, req, db) {
             cover_image: payload.cover_image ?? null, og_image: payload.og_image ?? null,
             author: payload.author || "Anna Modeling", status: payload.status || "draft",
             index_flag: payload.index_flag !== false, follow_flag: payload.follow_flag !== false,
-            published_at: payload.published_at ?? null,
-            scheduled_at: payload.scheduled_at ?? null, unpublish_at: payload.unpublish_at ?? null,
+            published_at: normDate(payload.published_at),
+            scheduled_at: normDate(payload.scheduled_at), unpublish_at: normDate(payload.unpublish_at),
             featured: !!payload.featured, faqs: Array.isArray(payload.faqs) ? payload.faqs : [],
             canonical_de: payload.canonical_de ?? null, canonical_en: payload.canonical_en ?? null,
             created_at: now, updated_at: now,
@@ -345,9 +355,9 @@ async function route(method, p, qp, req, db) {
             status: payload.status || existing.status || "draft",
             index_flag: payload.index_flag !== undefined ? !!payload.index_flag : (existing.index_flag !== false),
             follow_flag: payload.follow_flag !== undefined ? !!payload.follow_flag : (existing.follow_flag !== false),
-            published_at: payload.published_at ?? existing.published_at ?? null,
-            scheduled_at: payload.scheduled_at ?? existing.scheduled_at ?? null,
-            unpublish_at: payload.unpublish_at ?? existing.unpublish_at ?? null,
+            published_at: ("published_at" in payload) ? normDate(payload.published_at) : (existing.published_at ?? null),
+            scheduled_at: ("scheduled_at" in payload) ? normDate(payload.scheduled_at) : (existing.scheduled_at ?? null),
+            unpublish_at: ("unpublish_at" in payload) ? normDate(payload.unpublish_at) : (existing.unpublish_at ?? null),
             featured: !!(payload.featured !== undefined ? payload.featured : existing.featured),
             faqs: Array.isArray(payload.faqs) ? payload.faqs : (existing.faqs || []),
             canonical_de: payload.canonical_de ?? existing.canonical_de ?? null,
@@ -449,13 +459,13 @@ async function route(method, p, qp, req, db) {
     if (p[2] === "scheduler" && p[3] === "tick" && method === "POST") {
       const nowIso = new Date().toISOString();
       const published = [], archived = [];
-      const scheduled = await db.collection("articles").find({ status: "scheduled", scheduled_at: { $ne: null, $lte: nowIso } }).toArray();
+      const scheduled = await db.collection("articles").find({ status: "scheduled", scheduled_at: { $nin: [null, ""], $lte: nowIso } }).toArray();
       for (const doc of scheduled) {
         await db.collection("articles").updateOne({ id: doc.id }, { $set: { status: "published", published_at: doc.published_at || nowIso, updated_at: nowIso } });
         await snapshotRevision(db, { ...doc, status: "published" }, { id: "system", email: "scheduler@system", name: "Scheduler" }, "schedule-publish");
         published.push(doc.id);
       }
-      const toArchive = await db.collection("articles").find({ status: "published", unpublish_at: { $ne: null, $lte: nowIso } }).toArray();
+      const toArchive = await db.collection("articles").find({ status: "published", unpublish_at: { $nin: [null, ""], $lte: nowIso } }).toArray();
       for (const doc of toArchive) {
         await db.collection("articles").updateOne({ id: doc.id }, { $set: { status: "archived", updated_at: nowIso } });
         await snapshotRevision(db, { ...doc, status: "archived" }, { id: "system", email: "scheduler@system", name: "Scheduler" }, "schedule-unpublish");
